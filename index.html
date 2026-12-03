@@ -151,16 +151,47 @@ html.js [data-reveal]{opacity:0;transform:translateY(22px);transition:opacity .9
 html.js [data-reveal].in{opacity:1;transform:none}
 
 /* Categories */
-.cats-sec{padding:96px 0 40px}
-.sec-head{margin-bottom:30px}
 .h2{font-size:clamp(1.9rem,4vw,2.8rem);color:var(--brown-deep)}
-.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-.cat{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 18px 28px;background:var(--paper);border-radius:6px;border:1px solid var(--line);text-align:center;transition:border-color .4s,box-shadow .5s}
-.cat:hover{border-color:var(--gold);box-shadow:0 22px 40px -30px rgba(44,15,7,.6)}
-.cat-bottle{width:120px;height:160px;display:block}
-.cat-bottle .bottle{width:100%;height:100%}
-.cat h3{font-size:1.35rem;color:var(--brown-deep);margin-top:4px}
-.cat .sub{font-size:.9rem;color:var(--muted)}
+/* Categories: three compact gold-edged tiles. Phone: a snap row, two whole tiles and the third peeking in
+   (the tiles are too narrow for a one-line subtitle if all three share 320px). Tablet and desktop: three balanced tiles.
+   Each tile is a button that filters the shop; the tiles are revealed together (one reveal on the row). */
+.cats-sec{padding:44px 0 16px}
+.sec-head{margin-bottom:16px}
+.cats-sec .h2{font-size:1.6rem;line-height:1.3}
+.cats{display:grid;grid-auto-flow:column;grid-auto-columns:44%;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-inline:-20px;padding:4px 20px 10px}
+.cats::-webkit-scrollbar{display:none}
+.cat{position:relative;isolation:isolate;scroll-snap-align:start;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 8px 14px;background:linear-gradient(180deg,#fffdf7 0%,var(--paper) 100%);border:1px solid var(--line);border-radius:10px;text-align:center;-webkit-tap-highlight-color:transparent;transition:transform .5s var(--ease),border-color .4s,box-shadow .5s}
+.cat::before{content:"";position:absolute;inset:4px;z-index:-1;border:1px solid rgba(201,161,74,0);border-radius:7px;pointer-events:none;transition:border-color .5s}
+.cat:hover,.cat:focus-visible{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 18px 30px -22px rgba(44,15,7,.7)}
+.cat:hover::before,.cat:focus-visible::before{border-color:rgba(201,161,74,.6)}
+.cat:active{transform:translateY(-1px) scale(.985);transition-duration:.15s}
+.cat:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.cat-ico{display:block;width:44px;height:58px;margin-bottom:4px;transition:transform .6s var(--ease)}
+.cat:hover .cat-ico,.cat:focus-visible .cat-ico{transform:translateY(-2px)}
+.cat h3{font-size:1.05rem;line-height:1.3;font-weight:800;color:var(--brown-deep);margin:0}
+.cat .sub{display:block;font-size:.8rem;line-height:1.4;color:var(--muted)}
+.cat-rule{display:block;width:22px;height:1px;margin-top:7px;background:var(--gold);transition:width .6s var(--ease)}
+.cat:hover .cat-rule,.cat:focus-visible .cat-rule{width:46px}
+@media(min-width:640px){
+  .cats-sec{padding:72px 0 36px}
+  .sec-head{margin-bottom:26px}
+  .cats-sec .h2{font-size:2rem}
+  .cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-columns:auto;grid-auto-flow:row;gap:18px;overflow:visible;margin-inline:0;padding:0;scroll-snap-type:none}
+  .cat{padding:22px 16px 22px}
+  .cat-ico{width:50px;height:66px;margin-bottom:6px}
+  .cat h3{font-size:1.2rem}
+  .cat .sub{font-size:.9rem}
+}
+@media(min-width:900px){
+  .cats-sec .h2{font-size:2.4rem}
+  .cats{gap:22px}
+  .cat{padding:30px 22px 28px}
+  .cat-ico{width:60px;height:78px;margin-bottom:8px}
+  .cat h3{font-size:1.4rem}
+  .cat .sub{font-size:1rem}
+  .cat-rule{width:30px;margin-top:10px}
+  .cat:hover .cat-rule,.cat:focus-visible .cat-rule{width:60px}
+}
 
 /* Shop */
 .shop{padding:40px 0 110px}
@@ -203,8 +234,11 @@ legend,.f-label{font-weight:700;font-size:.9rem;color:var(--brown-deep);padding:
 .bwrap{position:absolute;inset:0;display:grid;place-items:center;padding:12% 0 14%;transition:transform .8s var(--ease)}
 .card:hover .bwrap{transform:translateY(-6px) scale(1.03)}
 .bottle{display:block;height:100%;width:auto;max-width:100%;aspect-ratio:120/180}
-.badge{position:absolute;top:12px;inset-inline-start:12px;background:var(--brown-deep);color:var(--gold-soft);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;z-index:1}
-.badge.b2{top:44px;background:var(--gold);color:var(--brown-deep)}
+/* Badges sit in the two top corners, clear of the bottle: the discount at the start corner (right in Arabic, left in English),
+   the "new" tag at the end corner. Corners never stack, so two badges on one card cannot overlap each other or the bottle. */
+.badge{position:absolute;top:12px;inset-inline-start:12px;background:var(--brown-deep);color:var(--gold-soft);font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap;padding:4px 10px;border-radius:999px;z-index:1;pointer-events:none}
+.badge.b2{background:var(--gold);color:var(--brown-deep)}
+.badge.b-new{inset-inline-start:auto;inset-inline-end:12px}
 .qv-pill{position:absolute;bottom:12px;left:50%;transform:translate(-50%,8px);opacity:0;background:var(--brown-deep);color:#f6ead2;font-size:.85rem;padding:8px 16px;border-radius:999px;transition:all .4s var(--ease);white-space:nowrap}
 .media:hover .qv-pill,.media:focus-visible .qv-pill{opacity:1;transform:translate(-50%,0)}
 .cbody{padding:14px 16px 16px}
@@ -222,8 +256,8 @@ legend,.f-label{font-weight:700;font-size:.9rem;color:var(--brown-deep);padding:
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .media{aspect-ratio:1/1}
   .bwrap{padding:9% 0 11%}
-  .badge{top:8px;inset-inline-start:8px;padding:2px 8px;line-height:1.35}
-  .badge.b2{top:34px}
+  .badge{top:4px;inset-inline-start:4px;padding:2px 3px;line-height:1.3}
+  .badge.b-new{inset-inline-start:auto;inset-inline-end:4px}
   .cbody{padding:8px 10px 10px}
   .meta{font-size:12px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cname{font-size:15px;line-height:1.35;margin:2px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -235,6 +269,8 @@ legend,.f-label{font-weight:700;font-size:.9rem;color:var(--brown-deep);padding:
 /* Phone polish (under 640px): a one-line title, one tight search row, a chip row that scrolls sideways,
    smaller cards with a 5:4 picture, and a solid bottom bar. Goal: the first two rows of cards sit under the header. */
 @media (max-width:639px){
+  /* the small bottles in the shop grid scale the label mark down; keep it at 12px or more on a phone */
+  .bwrap .bottle text{font-size:27px}
   .shop{padding:10px 0 96px}
   .crumb,.shop-head .eyebrow{display:none}
   .shop-head{flex-wrap:nowrap;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
@@ -356,6 +392,7 @@ legend,.f-label{font-weight:700;font-size:.9rem;color:var(--brown-deep);padding:
 .cline{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);animation:cardIn .6s var(--ease) both;animation-delay:var(--d,0ms)}
 .cthumb{width:72px;height:96px;background:var(--paper);border-radius:4px;display:grid;place-items:center}
 .cthumb .bottle{height:86px;width:auto}
+.cthumb .bottle text{font-size:27px}
 .cline h3{font-size:1.05rem;color:var(--brown-deep);margin:0 0 2px}
 .csize{margin:0;font-size:.85rem;color:var(--muted)}
 .cctl{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
@@ -589,21 +626,51 @@ html[lang="en"] .banner-tag{font-weight:700;font-style:italic}
     <div class="sec-head" data-reveal>
       <h2 class="h2" id="catTitle" data-i18n="cat_title">تسوق حسب الفئة</h2>
     </div>
-    <div class="cats">
-      <button class="cat cat-men" data-gender="men" data-reveal style="--d:0ms">
-        <span class="cat-bottle" data-bottle="cedar-smoke" aria-hidden="true"></span>
+    <div class="cats" data-reveal>
+      <button class="cat cat-men" data-gender="men">
+        <svg class="cat-ico" viewBox="0 0 44 58" aria-hidden="true" focusable="false">
+          <defs><linearGradient id="cgl-men" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6444"/><stop offset="1" stop-color="#3b2216"/></linearGradient></defs>
+          <ellipse cx="22" cy="55.5" rx="13" ry="2" fill="#2c0f07" opacity=".18"/>
+          <rect x="16" y="1.5" width="12" height="8" rx="2" fill="#c9a14a"/>
+          <rect x="19" y="9" width="6" height="5" fill="#e3c27a"/>
+          <rect x="7" y="14" width="30" height="41" rx="5" fill="#ffffff" fill-opacity=".4" stroke="#7a5a4a" stroke-opacity=".3"/>
+          <rect x="10" y="26" width="24" height="26" rx="3.5" fill="url(#cgl-men)"/>
+          <rect x="13" y="18" width="2.2" height="30" rx="1.1" fill="#ffffff" fill-opacity=".5"/>
+          <rect x="17" y="34" width="10" height="7" rx="1" fill="#fdfcf7"/>
+        </svg>
         <h3 data-i18n="cat_men">للرجال</h3>
         <span class="sub" data-i18n="cat_men_sub">عطور دافية وخشبية</span>
+        <span class="cat-rule" aria-hidden="true"></span>
       </button>
-      <button class="cat cat-women" data-gender="women" data-reveal style="--d:120ms">
-        <span class="cat-bottle" data-bottle="dew-rose" aria-hidden="true"></span>
+      <button class="cat cat-women" data-gender="women">
+        <svg class="cat-ico" viewBox="0 0 44 58" aria-hidden="true" focusable="false">
+          <defs><linearGradient id="cgl-women" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4cbc2"/><stop offset="1" stop-color="#c57d70"/></linearGradient></defs>
+          <ellipse cx="22" cy="55.5" rx="13" ry="2" fill="#2c0f07" opacity=".18"/>
+          <rect x="16" y="1.5" width="12" height="8" rx="2" fill="#c9a14a"/>
+          <rect x="19" y="9" width="6" height="5" fill="#e3c27a"/>
+          <rect x="7" y="14" width="30" height="41" rx="5" fill="#ffffff" fill-opacity=".4" stroke="#7a5a4a" stroke-opacity=".3"/>
+          <rect x="10" y="26" width="24" height="26" rx="3.5" fill="url(#cgl-women)"/>
+          <rect x="13" y="18" width="2.2" height="30" rx="1.1" fill="#ffffff" fill-opacity=".5"/>
+          <rect x="17" y="34" width="10" height="7" rx="1" fill="#fdfcf7"/>
+        </svg>
         <h3 data-i18n="cat_women">للنساء</h3>
         <span class="sub" data-i18n="cat_women_sub">ورد وزهر ومسك ناعم</span>
+        <span class="cat-rule" aria-hidden="true"></span>
       </button>
-      <button class="cat cat-unisex" data-gender="unisex" data-reveal style="--d:240ms">
-        <span class="cat-bottle" data-bottle="sahara-amber" aria-hidden="true"></span>
+      <button class="cat cat-unisex" data-gender="unisex">
+        <svg class="cat-ico" viewBox="0 0 44 58" aria-hidden="true" focusable="false">
+          <defs><linearGradient id="cgl-unisex" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dd9d42"/><stop offset="1" stop-color="#7f4212"/></linearGradient></defs>
+          <ellipse cx="22" cy="55.5" rx="13" ry="2" fill="#2c0f07" opacity=".18"/>
+          <rect x="16" y="1.5" width="12" height="8" rx="2" fill="#c9a14a"/>
+          <rect x="19" y="9" width="6" height="5" fill="#e3c27a"/>
+          <rect x="7" y="14" width="30" height="41" rx="5" fill="#ffffff" fill-opacity=".4" stroke="#7a5a4a" stroke-opacity=".3"/>
+          <rect x="10" y="26" width="24" height="26" rx="3.5" fill="url(#cgl-unisex)"/>
+          <rect x="13" y="18" width="2.2" height="30" rx="1.1" fill="#ffffff" fill-opacity=".5"/>
+          <rect x="17" y="34" width="10" height="7" rx="1" fill="#fdfcf7"/>
+        </svg>
         <h3 data-i18n="cat_unisex">للجنسين</h3>
         <span class="sub" data-i18n="cat_unisex_sub">عنبر وحمضيات ومنعش</span>
+        <span class="cat-rule" aria-hidden="true"></span>
       </button>
     </div>
   </div>
@@ -1236,7 +1303,7 @@ function card(p, i){
   const was = off ? `<s>${fmt(p.p[0])}</s> ` : '';
   return `<article class="card" style="--d:${Math.min(i,8)*70}ms">
   <button class="media" data-qv="${p.id}" aria-label="${t('quick')}: ${esc(nm(p))}">
-    ${p.isNew ? `<span class="badge">${t('new')}</span>` : ''}
+    ${p.isNew ? `<span class="badge b-new">${t('new')}</span>` : ''}
     ${off ? `<span class="badge b2">${t('sale')} -${offerPct(p)}%</span>` : ''}
     <span class="bwrap">${bottle(p)}</span>
     <span class="qv-pill">${t('quick')}</span>
