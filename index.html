@@ -462,7 +462,7 @@ th{font-size:.84rem;color:var(--muted);font-weight:700;background:var(--paper)}
     <div class="hdr-tools">
       <button class="icon-btn" id="openSearch" aria-label="بحث" data-i18n-aria="search_label"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
       <button class="lang" data-lang-toggle data-i18n="lang_btn">English</button>
-      <button class="icon-btn" id="soundBtn" data-sound aria-pressed="false" aria-label="صوت الترحيب"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="snd-x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
+      <button class="icon-btn" id="soundBtn" data-sound aria-pressed="true" aria-label="صوت الموقع" title="كتم الصوت"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="snd-x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
       <button class="icon-btn" data-cart aria-label="السلة" data-i18n-aria="cart"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="count" id="cartCount">0</span></button>
     </div>
   </div>
@@ -871,7 +871,7 @@ const T = {
     co_title:'بيانات الطلب', co_note:'الطلب بيتسجل على المتصفح ده بس (عرض تجريبي). الشحن بيتأكد معاك بعد الطلب.',
     co_name:'الاسم', co_phone:'رقم الهاتف', co_addr:'العنوان بالتفصيل', co_notes:'ملاحظات (اختياري)',
     co_send:'تأكيد الطلب', co_back:'رجوع', co_bad:'اكتب الاسم ورقم هاتف صحيح والعنوان', co_done:'تم تسجيل طلبك. رقمه',
-    sound_mute:'كتم صوت الترحيب', sound_unmute:'تشغيل صوت الترحيب', sound_mute_btn:'كتم الصوت', sound_unmute_btn:'تشغيل الصوت', thanks_no:'رقم الطلب', thanks_ok:'تمام',
+    sound_label:'صوت الموقع', sound_mute:'كتم الصوت', sound_unmute:'تشغيل الصوت', sound_mute_btn:'كتم الصوت', sound_unmute_btn:'تشغيل الصوت', thanks_no:'رقم الطلب', thanks_ok:'تمام',
     adm_title:'لوحة الإدارة', adm_back:'رجوع للمتجر', adm_logout:'خروج',
     adm_demo:'<b>عرض تجريبي.</b> الطلبات بتتسجل على المتصفح ده بس، ومتظهرش على أي جهاز تاني. عشان الطلبات توصل من كل الأجهزة لازم قاعدة بيانات زي Firebase أو Supabase.',
     adm_pin_t:'ادخل الرقم السري', adm_pin_hint:'الرقم السري التجريبي: 1234', adm_pin_ph:'الرقم السري', adm_pin_btn:'دخول', adm_pin_bad:'الرقم السري غلط',
@@ -930,7 +930,7 @@ const T = {
     co_title:'Your details', co_note:'This order is saved in this browser only (demo). We confirm shipping with you after the order.',
     co_name:'Name', co_phone:'Phone number', co_addr:'Full address', co_notes:'Notes (optional)',
     co_send:'Place order', co_back:'Back', co_bad:'Enter a name, a valid phone number and an address', co_done:'Your order is in. Order number',
-    sound_mute:'Mute thank-you sound', sound_unmute:'Turn on thank-you sound', sound_mute_btn:'Mute sound', sound_unmute_btn:'Turn sound on', thanks_no:'Order number', thanks_ok:'Done',
+    sound_label:'Site sound', sound_mute:'Mute sound', sound_unmute:'Turn sound on', sound_mute_btn:'Mute sound', sound_unmute_btn:'Turn sound on', thanks_no:'Order number', thanks_ok:'Done',
     adm_title:'Admin', adm_back:'Back to shop', adm_logout:'Log out',
     adm_demo:'<b>Demo.</b> Orders are saved in this browser only and will not show on any other device. Real orders across devices need a database such as Firebase or Supabase.',
     adm_pin_t:'Enter the PIN', adm_pin_hint:'Demo PIN: 1234', adm_pin_ph:'PIN', adm_pin_btn:'Enter', adm_pin_bad:'Wrong PIN',
@@ -1392,6 +1392,90 @@ function chime(){
     bellNote(ctx, 783.99, t0 + 0.28, 0.24);
   }catch(e){ /* no sound on this device: stay quiet */ }
 }
+/* Film-projector ambience under the hero strip. Made with Web Audio, no audio files: one 8-second loop holds a
+   soft warm hum, a low motor whirr and a gentle sprocket click twice a second. It shares the chime's audio
+   context and the same mute. It plays only while sound is on, the hero strip is on screen and the tab is
+   visible, and only after the first tap, click or key press (browsers block sound before that). */
+const AMB = { src: null, gain: null, unlocked: false, heroIn: true, vol: 0.085 };
+const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click', 'wheel', 'touchmove'];
+const SOUND_KEY = 'mp_sound';
+function ambBuffer(ctx){
+  const sr = ctx.sampleRate, dur = 8, n = Math.round(sr * dur);
+  const buf = ctx.createBuffer(2, n, sr);
+  for(let ch = 0; ch < 2; ch++){
+    const d = buf.getChannelData(ch);
+    let seed = 1234567 + ch * 7919;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    let brown = 0, soft = 0;
+    for(let i = 0; i < n; i++){
+      const t = i / sr;
+      const w = rnd() * 2 - 1;
+      brown = (brown + 0.02 * w) / 1.02;                 /* low rumble of the projector motor */
+      soft = 0.6 * soft + 0.4 * w;                       /* soft film hiss */
+      const swell = 0.85 + 0.15 * Math.sin(2 * Math.PI * t / dur);   /* one slow swell per loop */
+      const hum = 0.10 * Math.sin(2 * Math.PI * 55 * t) + 0.05 * Math.sin(2 * Math.PI * 110 * t) + 0.02 * Math.sin(2 * Math.PI * 165 * t);
+      d[i] = hum * (0.8 + 0.2 * Math.sin(2 * Math.PI * 4 * t / dur)) + (brown * 3.2 + soft * 0.05) * swell;
+    }
+    /* Sprocket clicks: a main tick every half second and a softer echo 90 ms later. All fit inside the loop. */
+    for(let k = 0; k < 16; k++){
+      for(const [off, amp] of [[0, 1], [0.09, 0.4]]){
+        const start = Math.round((k * 0.5 + off) * sr);
+        const a = amp * (0.7 + 0.3 * rnd());
+        const len = Math.round(0.014 * sr), tau = 0.0022 * sr;
+        let prev = 0;
+        for(let j = 0; j < len && start + j < n; j++){
+          const x = rnd() * 2 - 1;
+          const tick = x - prev; prev = x;               /* a sharper, brighter tick */
+          d[start + j] += tick * 0.5 * a * Math.exp(-j / tau);
+        }
+      }
+    }
+  }
+  return buf;
+}
+function ambStart(ctx){
+  const src = ctx.createBufferSource();
+  src.buffer = ambBuffer(ctx); src.loop = true;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 0.3;
+  const g = ctx.createGain(); g.gain.value = 0;
+  src.connect(lp); lp.connect(g); g.connect(ctx.destination);
+  src.start();
+  AMB.src = src; AMB.gain = g;
+}
+/* Fade the ambience in or out: on only when sound is on, the hero strip is in view and the tab is visible. */
+function ambUpdate(){
+  const ctx = SOUND.ctx;
+  if(!AMB.unlocked || !ctx) return;
+  if(!AMB.src) ambStart(ctx);
+  const on = SOUND.on && AMB.heroIn && !document.hidden;
+  if(on && ctx.state !== 'running') ctx.resume().catch(() => {});
+  const now = ctx.currentTime;
+  AMB.gain.gain.cancelScheduledValues(now);
+  AMB.gain.gain.setTargetAtTime(on ? AMB.vol : 0, now, on ? 0.6 : 0.25);
+}
+/* The first tap, click or key press unlocks the audio context. If the browser still refuses (a scroll alone
+   often does), the listeners stay and the next tap tries again. */
+function ambUnlock(){
+  const ctx = audioCtx();
+  if(!ctx || AMB.unlocked) return;
+  ctx.resume().then(() => {
+    if(ctx.state !== 'running' || AMB.unlocked) return;
+    AMB.unlocked = true;
+    GESTURES.forEach(ev => document.removeEventListener(ev, ambUnlock, true));
+    ambUpdate();
+  }).catch(() => {});
+}
+function ambInit(){
+  GESTURES.forEach(ev => document.addEventListener(ev, ambUnlock, {capture: true, passive: true}));
+  document.addEventListener('visibilitychange', ambUpdate);
+  const strip = document.querySelector('.strip-band');
+  if(!strip || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(entries => {
+    AMB.heroIn = entries[entries.length - 1].isIntersecting;
+    ambUpdate();
+  }, { threshold: 0.05 }).observe(strip);
+}
+
 /* Spoken thank-you: only when the device has an Arabic voice. Otherwise nothing is said and nothing is shown. */
 function arabicVoice(){
   try{
@@ -1428,16 +1512,18 @@ function closeThanks(){
 /* Mute: one switch for the chime and the spoken line. The header button and the overlay button share it. */
 function toggleSound(){
   SOUND.on = !SOUND.on;
+  store.set(SOUND_KEY, SOUND.on ? 'on' : 'off');
   if(!SOUND.on){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+  ambUpdate();
   renderSound();
 }
 function renderSound(){
   const on = SOUND.on;
   $$('[data-sound]').forEach(b => {
-    b.setAttribute('aria-pressed', String(!on));
+    b.setAttribute('aria-pressed', String(on));
     b.classList.toggle('muted', !on);
     if(b.id === 'thanksSound') b.textContent = on ? t('sound_mute_btn') : t('sound_unmute_btn');
-    else b.setAttribute('aria-label', on ? t('sound_mute') : t('sound_unmute'));
+    else { b.setAttribute('aria-label', t('sound_label')); b.setAttribute('title', on ? t('sound_mute') : t('sound_unmute')); }
   });
 }
 
@@ -1862,6 +1948,8 @@ function revealInit(){
 function init(){
   loadProducts();
   loadOrders();
+  SOUND.on = store.get(SOUND_KEY) !== 'off';
+  ambInit();
   setLang('ar');
   try{ if(window.speechSynthesis) window.speechSynthesis.getVoices(); }catch(e){}
   bindBottles();
