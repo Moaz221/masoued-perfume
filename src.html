@@ -109,21 +109,33 @@ html[lang="en"] .hero-title{font-weight:700;font-size:clamp(2.6rem,6.6vw,5.4rem)
 
 .reel-wrap{position:relative;z-index:1;margin-top:56px;padding-bottom:clamp(22px,4.5vw,40px)}
 /* direction:ltr on the band: the track is anchored at the left edge and moves left in RTL and LTR pages alike. */
-.strip-band{position:relative;direction:ltr;background:#0b0402;padding:18px 0;overflow:hidden;border-block:1px solid rgba(201,161,74,.3)}
+.strip-band{position:relative;direction:ltr;background:#0b0402;padding:18px 0;overflow:hidden;border-block:1px solid rgba(201,161,74,.3);container-type:inline-size;display:flex;flex-direction:column;gap:12px}
 .strip-band::before,.strip-band::after{content:"";position:absolute;inset-inline:0;height:9px;background:repeating-linear-gradient(90deg,#3a1a10 0 12px,transparent 12px 26px)}
 .strip-band::before{top:4px}
 .strip-band::after{bottom:4px}
 /* The reel never stops: two identical halves, moved by exactly one half per cycle, at constant speed. */
 .strip{display:flex;flex-wrap:nowrap;width:max-content;animation:reel 140s linear infinite;will-change:transform}
 @keyframes reel{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
-.fr{position:relative;flex:0 0 auto;width:250px;height:172px;margin:0 6px;overflow:hidden;background:radial-gradient(circle at 50% 36%,var(--lite) 0%,var(--dark) 74%);border-radius:3px}
+/* Second row (phone only): the same endless loop, moving the other way at the same speed. */
+.strip-2{display:none;animation-name:reelBack}
+@keyframes reelBack{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+/* Frame sizes are chosen so the count holds at every moment, not only on average: a frame of width w moving in a
+   band of width W with pitch w+12 always has at least floor((W-w)/(w+12)) whole frames inside it.
+   Desktop and tablet: one row, frames up to 240px, at least four whole at every moment (5w+60 <= W). */
+.fr{position:relative;flex:0 0 auto;width:min(240px,calc((100cqi - 60px) / 5));height:min(calc((100cqi - 60px) / 5 * 1.1),220px);margin:0 6px;overflow:hidden;background:radial-gradient(circle at 50% 36%,var(--lite) 0%,var(--dark) 74%);border-radius:3px}
+/* Phone (390px): two rows, each with two frames whole side by side at every moment (3w+30 <= W), so four are on screen. */
+@media (max-width:639px){
+  .strip-2{display:flex}
+  .fr{width:calc((100cqi - 30px) / 3);height:calc((100cqi - 30px) / 3 * 1.2)}
+}
 .fr::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,240,205,.28) 50%,transparent 65%);transform:translateX(-100%);animation:sweep 5.5s linear infinite;animation-delay:var(--sd,0s)}
 @keyframes sweep{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+/* The brand mark on the label is set larger in the bottle drawing, so it stays readable on small frames. */
+.fr .bottle text{font-size:26px}
 .fr .bottle{position:absolute;top:10px;left:50%;transform:translateX(-50%);height:calc(100% - 36px);width:auto;aspect-ratio:120/180}
-.fr .num{position:absolute;bottom:7px;inset-inline-start:12px;margin:0;font-size:13px;letter-spacing:.02em;color:var(--gold-soft);font-family:var(--font-en);font-style:italic;font-weight:500}
+.fr .num{position:absolute;bottom:7px;inset-inline-start:12px;max-width:calc(100% - 20px);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;letter-spacing:.02em;color:var(--gold-soft);font-family:var(--font-en);font-style:italic;font-weight:500}
 html[lang="ar"] .fr{direction:rtl}
 html[lang="ar"] .fr .num{font-family:var(--font-ar);font-style:normal;font-weight:600}
-@media(min-width:900px){.fr{width:300px;height:200px}}
 
 /* Ticker */
 .ticker{direction:ltr;background:var(--paper);border-block:1px solid var(--line);overflow:hidden;padding:16px 0}
@@ -355,6 +367,7 @@ th{font-size:.84rem;color:var(--muted);font-weight:700;background:var(--paper)}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   /* Reduced motion slows the strip and the ticker down (3x); it does not stop them. */
   .strip{animation:reel 420s linear infinite!important}
+  .strip-2{animation-name:reelBack!important}
   .ticker-track{animation:tick 432s linear infinite!important}
   .fr::after{animation:sweep 16.5s linear infinite!important;animation-delay:var(--sd,0s)!important}
   html.js [data-reveal]{opacity:1;transform:none}
@@ -402,7 +415,7 @@ th{font-size:.84rem;color:var(--muted);font-weight:700;background:var(--paper)}
     </div>
   </div>
   <div class="reel-wrap" aria-hidden="true">
-    <div class="strip-band"><div class="strip" id="reel"></div></div>
+    <div class="strip-band"><div class="strip" id="reel"></div><div class="strip strip-2" id="reel2"></div></div>
   </div>
   <span class="lb lb-t" aria-hidden="true"></span>
   <span class="lb lb-b" aria-hidden="true"></span>
@@ -1027,9 +1040,15 @@ function reelRender(){
   const pool = picks.length ? picks : PRODUCTS.slice(0, 8);
   const n = pool.length;
   const frame = (p, i) => `<figure class="fr" style="--lite:${p.c[0]};--dark:${p.c[1]};--sd:${(i + 1) % 3 === 0 ? '1.8s' : '0s'}">${bottle(p)}<figcaption class="num">${esc(nm(p))}</figcaption></figure>`;
-  const half = pool.concat(pool).map((p, i) => frame(p, i % n)).join('');
-  const hidden = half.replace(/<figure /g, '<figure aria-hidden="true" ');
-  $('#reel').innerHTML = half + hidden;
+  const row = list => {
+    const half = list.concat(list).map((p, i) => frame(p, i % n)).join('');
+    const hidden = half.replace(/<figure /g, '<figure aria-hidden="true" ');
+    return half + hidden;
+  };
+  $('#reel').innerHTML = row(pool);
+  /* Second row (phone): the pool started halfway round, so the two rows show different bottles. */
+  const k = Math.floor(n / 2);
+  $('#reel2').innerHTML = row(pool.slice(k).concat(pool.slice(0, k)));
 }
 
 /* Quick view */
