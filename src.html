@@ -18,9 +18,12 @@
 :root{
   --cream:#fdfcf7; --paper:#f6efe2; --brown:#7a2208; --brown-deep:#2c0f07; --ink:#2a1a14; --muted:#7d6a5e;
   --line:#e6dac6; --gold:#c9a14a; --gold-soft:#e3c27a; --night:#140804; --ok:#2f6b3f; --bad:#9b2c1f;
-  /* Frosted glass for the header and the phone bottom bar: warm cream at 60% so the page shows through, blurred */
-  --glass:rgba(252,247,236,.6); --glass-edge:rgba(227,194,122,.5); --glass-hi:rgba(255,255,255,.55);
+  /* Frosted glass for the header and the phone bottom bar. Each bar picks its glass by what lies under it:
+     over light sections a warm cream glass (70%); over a dark section (data-tone="dark") a dark brand-brown glass with a thin gold edge. */
+  --glass:rgba(252,247,236,.7); --glass-edge:rgba(227,194,122,.5); --glass-hi:rgba(255,255,255,.55);
   --glass-blur:blur(16px) saturate(1.4);
+  --dglass:rgba(38,18,10,.62); --dglass-edge:rgba(227,194,122,.5); --dglass-hi:rgba(227,194,122,.16);
+  --dink:#f6ead2;
   --font-ar:"Cairo",system-ui,sans-serif;
   --font-en:"Playfair Display",Georgia,serif;
   --font-display:var(--font-ar);
@@ -53,7 +56,14 @@ html[lang="en"] h1,html[lang="en"] h2,html[lang="en"] h3{font-weight:700}
 
 /* Announcement and header */
 .ann{background:var(--brown-deep);color:var(--gold-soft);text-align:center;font-size:.85rem;padding:8px 16px}
-.hdr{position:sticky;top:0;z-index:40;background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-bottom:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-hi),0 12px 28px -18px rgba(44,15,7,.5)}
+.hdr{position:sticky;top:0;z-index:40;background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-bottom:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-hi),0 12px 28px -18px rgba(44,15,7,.5);transition:background-color .25s ease,border-color .25s ease,box-shadow .25s ease}
+/* Over a dark section: dark brand-brown glass, cream and gold ink, and the logo on a light pill so the brown mark stays clear */
+.hdr.is-dark{background:linear-gradient(rgba(38,18,10,.22),rgba(38,18,10,.22)),var(--dglass);border-bottom-color:var(--dglass-edge);box-shadow:inset 0 1px 0 var(--dglass-hi),0 12px 28px -18px rgba(0,0,0,.6)}
+.hdr.is-dark .brand{background:#fdfcf7;border-radius:10px;padding:4px 8px;box-shadow:0 0 0 1px rgba(227,194,122,.6)}
+.hdr.is-dark .nav a,.hdr.is-dark .icon-btn{color:var(--dink)}
+.hdr.is-dark .nav a:hover{color:var(--gold-soft)}
+.hdr.is-dark .icon-btn:hover{background:rgba(227,194,122,.16)}
+.hdr.is-dark .count{background:var(--gold-soft);color:var(--brown-deep)}
 .hdr-in{display:flex;align-items:center;gap:20px;height:74px}
 .brand img{height:50px;width:auto}
 .nav{display:none;gap:26px;margin-inline-start:auto}
@@ -432,17 +442,23 @@ legend,.f-label{font-weight:700;font-size:.9rem;color:var(--brown-deep);padding:
 .field textarea{min-height:88px;resize:vertical}
 .toast{position:fixed;bottom:24px;inset-inline:0;margin-inline:auto;width:max-content;max-width:calc(100% - 32px);background:var(--brown-deep);color:#f6ead2;padding:12px 20px;border-radius:999px;font-size:.92rem;z-index:90;opacity:0;transform:translateY(12px);transition:all .4s var(--ease);pointer-events:none}
 .toast.show{opacity:1;transform:none}
-.mbar{position:fixed;bottom:0;inset-inline:0;z-index:50;display:grid;grid-template-columns:repeat(4,1fr);background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-top:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-hi),0 -10px 26px -14px rgba(44,15,7,.5);padding-bottom:env(safe-area-inset-bottom)}
+.mbar{position:fixed;bottom:0;inset-inline:0;z-index:50;display:grid;grid-template-columns:repeat(4,1fr);background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-top:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-hi),0 -10px 26px -14px rgba(44,15,7,.5);padding-bottom:env(safe-area-inset-bottom);transition:background-color .25s ease,border-color .25s ease,box-shadow .25s ease}
 .mbar a,.mbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;font-size:12px;font-weight:700;color:var(--brown-deep);text-decoration:none;min-height:58px;position:relative}
 .mbar .count{top:4px;inset-inline-end:calc(50% - 24px)}
+/* Over a dark section: the same dark brand-brown glass as the header, cream labels and icons, gold count */
+.mbar.is-dark{background:linear-gradient(rgba(38,18,10,.22),rgba(38,18,10,.22)),var(--dglass);border-top-color:var(--dglass-edge);box-shadow:inset 0 1px 0 var(--dglass-hi),0 -10px 26px -14px rgba(0,0,0,.6)}
+.mbar.is-dark a,.mbar.is-dark button{color:var(--dink)}
+.mbar.is-dark .count{background:var(--gold-soft);color:var(--brown-deep)}
 @media(min-width:900px){.mbar{display:none}}
-/* Fallback: browsers without backdrop-filter get a nearly solid cream bar, so the labels always read.
+/* Fallback: browsers without backdrop-filter get a nearly solid bar in the same colour, so the labels always read.
    Reduced transparency: the same, with no blur. */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .hdr,.mbar{background:rgba(253,252,247,.96)}
+  .hdr.is-dark,.mbar.is-dark{background:rgba(38,18,10,.96)}
 }
 @media (prefers-reduced-transparency: reduce){
   .hdr,.mbar{background:rgba(253,252,247,.97);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .hdr.is-dark,.mbar.is-dark{background:rgba(38,18,10,.97)}
 }
 @media(max-width:899px){body.is-admin{padding-bottom:calc(64px + env(safe-area-inset-bottom))}.toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
 
@@ -607,7 +623,7 @@ html[lang="en"] .banner-tag{font-weight:700;font-style:italic}
 
 <main id="top">
 
-<section class="hero" aria-labelledby="heroTitle">
+<section class="hero" data-tone="dark" aria-labelledby="heroTitle">
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="hero-photo" aria-hidden="true"></div>
   <div class="smoke" aria-hidden="true"></div>
@@ -763,14 +779,14 @@ html[lang="en"] .banner-tag{font-weight:700;font-style:italic}
   </div>
 </section>
 
-<section class="banner" data-banner>
+<section class="banner" data-banner data-tone="dark">
   <img class="banner-img" data-ph="spray" data-i18n-alt="banner_alt" alt="" loading="lazy" decoding="async">
   <div class="banner-in" data-reveal>
     <p class="banner-tag" data-i18n="banner_tag">رشة واحدة.. وحكاية كاملة</p>
   </div>
 </section>
 
-<section class="about" id="about" aria-labelledby="aboutTitle">
+<section class="about" id="about" data-tone="dark" aria-labelledby="aboutTitle">
   <div class="wrap about-in">
     <div class="plate" data-reveal>
       <img src="__LOGO__" alt="">
@@ -790,7 +806,7 @@ html[lang="en"] .banner-tag{font-weight:700;font-style:italic}
 
 </main>
 
-<footer class="foot" id="contact">
+<footer class="foot" id="contact" data-tone="dark">
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-brand">
@@ -2170,6 +2186,30 @@ function revealInit(){
   $$('[data-reveal]').forEach(el => io.observe(el));
 }
 
+/* Header and phone bottom bar: each one checks the section under its own middle line and picks its glass.
+   A section marked data-tone="dark" gives dark glass; anything else gives the light cream glass. */
+function toneInit(){
+  const bars = [$('.hdr'), $('.mbar')].filter(Boolean);
+  const darks = $$('[data-tone="dark"]');
+  if(!bars.length || !darks.length) return;
+  let queued = false;
+  const paint = () => {
+    queued = false;
+    bars.forEach(bar => {
+      const r = bar.getBoundingClientRect();
+      if(!r.height) return;
+      const y = (r.top + r.bottom) / 2;
+      const dark = darks.some(el => { const b = el.getBoundingClientRect(); return b.top <= y && b.bottom >= y; });
+      bar.classList.toggle('is-dark', dark);
+    });
+  };
+  const later = () => { if(!queued){ queued = true; requestAnimationFrame(paint); } };
+  window.addEventListener('scroll', later, { passive: true });
+  window.addEventListener('resize', later);
+  if('ResizeObserver' in window) new ResizeObserver(later).observe(document.body);
+  paint();
+}
+
 /* Start */
 function init(){
   loadProducts();
@@ -2183,6 +2223,7 @@ function init(){
   heroFx();
   bannerFx();
   revealInit();
+  toneInit();
   setTimeout(() => $('#intro').classList.add('gone'), reduce ? 0 : 1300);
   route();
   window.addEventListener('hashchange', route);
