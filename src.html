@@ -595,6 +595,19 @@ html[lang="en"] .banner-tag{font-weight:700;font-style:italic}
 .thanks-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;opacity:.42;pointer-events:none}
 .thanks::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,8,4,.5),rgba(20,8,4,.82))}
 .thanks-card{position:relative;z-index:1}
+/* ---- stock (demo) ---- */
+.stk,.qv-stock{margin:6px 0 0;font-size:.82rem;font-weight:700;color:var(--brown);line-height:1.5;min-height:0}
+.stk.low,.qv-stock.low{color:#8a5300}
+.stk.limit,.qv-stock.limit{color:var(--brown-deep)}
+.stk.out,.qv-stock.out{color:#9a2418}
+.add:disabled{opacity:.45;cursor:not-allowed;background:transparent;color:var(--brown);border-color:var(--line)}
+.add:disabled:hover{background:transparent;color:var(--brown)}
+.qty button:disabled{opacity:.35;cursor:not-allowed}
+.size-btn:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.card.is-out .bwrap img{filter:grayscale(.7);opacity:.7}
+.pcard.is-low{border-color:#d9a441;background:#fffaf0}
+.tag-low{display:inline-block;background:#fde7c2;color:#6f4300;border-radius:999px;padding:3px 10px;font-size:.82rem;font-weight:700}
+.tag-low.out{background:#f6d5d1;color:#8a1f16}
 </style>
 </head>
 <body>
@@ -902,6 +915,7 @@ html[lang="en"] .banner-tag{font-weight:700;font-style:italic}
         </div>
         <button class="btn btn-brown" id="qvAdd" data-i18n="add">أضف للسلة</button>
       </div>
+      <p class="qv-stock" id="qvStock" role="status" aria-live="polite"></p>
     </div>
   </div>
 </div>
@@ -1008,6 +1022,8 @@ html[lang="en"] .banner-tag{font-weight:700;font-style:italic}
           <label class="field"><span data-i18n="p_name_en">الاسم بالإنجليزي</span><input id="pEn"></label>
           <label class="field"><span data-i18n="p_p50">سعر 50 مل</span><input id="pP50" type="number" min="1" inputmode="numeric"></label>
           <label class="field"><span data-i18n="p_p100">سعر 100 مل</span><input id="pP100" type="number" min="1" inputmode="numeric"></label>
+          <label class="field"><span data-i18n="p_stock50">مخزون 50 مل</span><input id="pS50" type="number" min="0" inputmode="numeric" value="10"></label>
+          <label class="field"><span data-i18n="p_stock100">مخزون 100 مل</span><input id="pS100" type="number" min="0" inputmode="numeric" value="10"></label>
           <label class="field"><span data-i18n="p_gender">الفئة</span><select id="pG"></select></label>
           <label class="field"><span data-i18n="p_fam">العائلة</span><select id="pF"></select></label>
           <label class="field"><span data-i18n="p_c1">اللون الأول</span><input id="pC1" type="color" value="#7a2208"></label>
@@ -1093,6 +1109,9 @@ const T = {
     o_items:'المنتجات', o_addr:'العنوان', o_notes:'ملاحظات', o_close:'إغلاق', o_sum:'الإجمالي', o_moved:'الحالة اتغيرت',
     p_add:'أضف المنتج', p_name_ar:'الاسم بالعربي', p_name_en:'الاسم بالإنجليزي', p_p50:'سعر 50 مل', p_p100:'سعر 100 مل',
     p_gender:'الفئة', p_fam:'العائلة', p_c1:'اللون الأول', p_c2:'اللون التاني', p_note_ar:'الوصف بالعربي', p_note_en:'الوصف بالإنجليزي',
+    sold_out:'نفذ', in_cart_all:'كله في السلة', low_stock:'باقي {x} بس', stock_max:'المتاح {x} بس',
+    stock_changed:'المخزون اتغير.', stock_recheck:'راجع السلة وأكد الطلب تاني.', stock_cart_empty:'المنتجات دي خلصت من المخزون، شيل الاختيار أو غيره.',
+    stock_reopen_fail:'مفيش مخزون كفاية نرجّع الطلب ده.', p_low_tag:'مخزون قليل', p_out_tag:'خلص من المخزون', p_stock50:'مخزون 50 مل', p_stock100:'مخزون 100 مل',
     p_name:'المنتج', p_del:'حذف', p_reset:'رجوع للمنتجات الأصلية', p_saved:'اتحفظ', p_need:'اكتب اسم المنتج والسعرين الأول',
     p_added:'المنتج اتضاف', p_deleted:'المنتج اتشال', p_resetdone:'رجعنا للمنتجات الأصلية',
     st:{new:'جديد', confirmed:'مؤكد', shipped:'اتشحن', delivered:'اتسلّم', cancelled:'ملغي'},
@@ -1153,6 +1172,9 @@ const T = {
     o_items:'Items', o_addr:'Address', o_notes:'Notes', o_close:'Close', o_sum:'Total', o_moved:'Status updated',
     p_add:'Add product', p_name_ar:'Arabic name', p_name_en:'English name', p_p50:'Price 50 ml', p_p100:'Price 100 ml',
     p_gender:'Category', p_fam:'Family', p_c1:'First colour', p_c2:'Second colour', p_note_ar:'Arabic description', p_note_en:'English description',
+    sold_out:'Sold out', in_cart_all:'All in your cart', low_stock:'Only {x} left', stock_max:'Only {x} available',
+    stock_changed:'Stock changed.', stock_recheck:'Check your cart and confirm again.', stock_cart_empty:'Those items are sold out now. Remove or change them.',
+    stock_reopen_fail:'Not enough stock to reopen this order.', p_low_tag:'Low stock', p_out_tag:'Out of stock', p_stock50:'Stock 50 ml', p_stock100:'Stock 100 ml',
     p_name:'Product', p_del:'Delete', p_reset:'Restore original products', p_saved:'Saved', p_need:'Enter a product name and both prices',
     p_added:'Product added', p_deleted:'Product removed', p_resetdone:'Original products restored',
     st:{new:'New', confirmed:'Confirmed', shipped:'Shipped', delivered:'Delivered', cancelled:'Cancelled'},
@@ -1167,26 +1189,26 @@ const STATUSES = ['new','confirmed','shipped','delivered','cancelled'];
 
 /* Placeholder products. Names, prices and notes are invented for the demo. */
 const DEFAULT_PRODUCTS = [
-{id:'oud-noir',ar:'عود الليل',en:'Oud Noir',fam:'oud',g:'men',p:[1650,2490],sold:14,c:['#6a2411','#260c05'],n:['عود · خشب · عنبر','Oud · wood · amber']},
-{id:'rose-ember',ar:'وردة الجمر',en:'Rose Ember',fam:'floral',g:'women',p:[1450,2190],old:1690,sold:19,c:['#b8583d','#6a2212'],n:['ورد · توت · مسك','Rose · berry · musk']},
-{id:'sahara-amber',ar:'عنبر الصحراء',en:'Sahara Amber',fam:'oriental',g:'unisex',p:[1890,2850],isNew:true,sold:11,c:['#dd9d42','#7f4212'],n:['عنبر · فانيلا · بخور','Amber · vanilla · incense']},
-{id:'nile-musk',ar:'مسك النيل',en:'Nile Musk',fam:'woody',g:'unisex',p:[1290,1950],sold:17,c:['#cdb59b','#6f5443'],n:['مسك · صندل · أرز','Musk · sandalwood · cedar']},
-{id:'jasmine-dawn',ar:'ياسمين الفجر',en:'Jasmine Dawn',fam:'floral',g:'women',p:[1550,2350],isNew:true,sold:9,c:['#f3e6c8','#c4a263'],n:['ياسمين · زهر البرتقال · مسك','Jasmine · orange blossom · musk']},
-{id:'cedar-smoke',ar:'أرز الدخان',en:'Cedar Smoke',fam:'woody',g:'men',p:[1490,2250],sold:12,c:['#9a6444','#3b2216'],n:['أرز · دخان · جلد','Cedar · smoke · leather']},
-{id:'velvet-saffron',ar:'زعفران مخملي',en:'Velvet Saffron',fam:'oriental',g:'unisex',p:[1980,2990],isNew:true,sold:15,c:['#f2ab3e','#973f0c'],n:['زعفران · عود · فانيلا','Saffron · oud · vanilla']},
-{id:'riviera-citrus',ar:'حمضيات الريفيرا',en:'Riviera Citrus',fam:'fresh',g:'unisex',p:[1100,1690],sold:21,c:['#f7d65e','#d1861a'],n:['ليمون · برغموت · نعناع','Lemon · bergamot · mint']},
-{id:'winter-oud',ar:'عود الشتاء',en:'Winter Oud',fam:'oud',g:'unisex',p:[2100,3150],isNew:true,sold:8,c:['#7a3218','#220d06'],n:['عود · هيل · تبغ','Oud · cardamom · tobacco']},
-{id:'dew-rose',ar:'ورد الندى',en:'Dew Rose',fam:'floral',g:'women',p:[1390,2090],old:1590,sold:6,c:['#f4cbc2','#c57d70'],n:['ورد · لوتس · مسك أبيض','Rose · lotus · white musk']},
-{id:'golden-vetiver',ar:'فيتيفر ذهبي',en:'Golden Vetiver',fam:'fresh',g:'men',p:[1350,2030],sold:10,c:['#c9a64e','#6b5118'],n:['فيتيفر · بخور · حمضيات','Vetiver · incense · citrus']},
-{id:'date-blossom',ar:'زهر التمر',en:'Date Blossom',fam:'oriental',g:'women',p:[1750,2650],sold:13,c:['#e6a57e','#8d4a2c'],n:['تمر · زهر · عنبر','Date · blossom · amber']},
-{id:'oasis-mint',ar:'نعناع الواحة',en:'Oasis Mint',fam:'fresh',g:'unisex',p:[990,1490],sold:18,c:['#bfe6cd','#3f8069'],n:['نعناع · تفاح أخضر · ورق','Mint · green apple · leaves']},
-{id:'night-ambergris',ar:'عنبر الليل',en:'Night Ambergris',fam:'oriental',g:'men',p:[2250,3390],sold:7,c:['#84502d','#2a1409'],n:['عنبر · جوز · صندل','Ambergris · nutmeg · sandalwood']},
-{id:'cairo-incense',ar:'بخور القاهرة',en:'Cairo Incense',fam:'woody',g:'unisex',p:[1620,2450],sold:16,c:['#a48666','#3a2a1a'],n:['بخور · عود خفيف · تراب','Incense · light oud · earth']},
-{id:'horizon-iris',ar:'زهرة الأفق',en:'Horizon Iris',fam:'floral',g:'men',p:[1420,2140],sold:4,c:['#bcaadb','#4e3f74'],n:['سوسن · ليلك · خشب','Iris · lilac · wood']},
-{id:'ember-leather',ar:'جلد الجمر',en:'Ember Leather',fam:'woody',g:'men',p:[1790,2690],isNew:true,sold:5,c:['#b1481f','#3f1409'],n:['جلد · قرفة · عود','Leather · cinnamon · oud']},
-{id:'pearl-musk',ar:'لؤلؤ المسك',en:'Pearl Musk',fam:'woody',g:'women',p:[1320,1990],sold:3,c:['#f8f0e2','#cbb596'],n:['مسك · لؤلؤ · باتشولي','Musk · pearl · patchouli']},
-{id:'sea-salt',ar:'ملح البحر',en:'Sea Salt',fam:'fresh',g:'unisex',p:[1240,1860],old:1450,sold:20,c:['#a3d6d3','#2d6c69'],n:['بحر · ملح · صبار','Sea · salt · cactus']},
-{id:'golden-oud',ar:'عود ذهبي',en:'Golden Oud',fam:'oud',g:'women',p:[2400,3600],sold:2,c:['#d7a64c','#5b3210'],n:['عود · ورد · عنبر','Oud · rose · amber']}
+{id:'oud-noir',ar:'عود الليل',en:'Oud Noir',fam:'oud',g:'men',p:[1650,2490],st:[14,9],sold:14,c:['#6a2411','#260c05'],n:['عود · خشب · عنبر','Oud · wood · amber']},
+{id:'rose-ember',ar:'وردة الجمر',en:'Rose Ember',fam:'floral',g:'women',p:[1450,2190],old:1690,st:[22,11],sold:19,c:['#b8583d','#6a2212'],n:['ورد · توت · مسك','Rose · berry · musk']},
+{id:'sahara-amber',ar:'عنبر الصحراء',en:'Sahara Amber',fam:'oriental',g:'unisex',p:[1890,2850],isNew:true,st:[7,12],sold:11,c:['#dd9d42','#7f4212'],n:['عنبر · فانيلا · بخور','Amber · vanilla · incense']},
+{id:'nile-musk',ar:'مسك النيل',en:'Nile Musk',fam:'woody',g:'unisex',p:[1290,1950],st:[18,15],sold:17,c:['#cdb59b','#6f5443'],n:['مسك · صندل · أرز','Musk · sandalwood · cedar']},
+{id:'jasmine-dawn',ar:'ياسمين الفجر',en:'Jasmine Dawn',fam:'floral',g:'women',p:[1550,2350],isNew:true,st:[10,6],sold:9,c:['#f3e6c8','#c4a263'],n:['ياسمين · زهر البرتقال · مسك','Jasmine · orange blossom · musk']},
+{id:'cedar-smoke',ar:'أرز الدخان',en:'Cedar Smoke',fam:'woody',g:'men',p:[1490,2250],st:[16,8],sold:12,c:['#9a6444','#3b2216'],n:['أرز · دخان · جلد','Cedar · smoke · leather']},
+{id:'velvet-saffron',ar:'زعفران مخملي',en:'Velvet Saffron',fam:'oriental',g:'unisex',p:[1980,2990],isNew:true,st:[5,9],sold:15,c:['#f2ab3e','#973f0c'],n:['زعفران · عود · فانيلا','Saffron · oud · vanilla']},
+{id:'riviera-citrus',ar:'حمضيات الريفيرا',en:'Riviera Citrus',fam:'fresh',g:'unisex',p:[1100,1690],st:[25,20],sold:21,c:['#f7d65e','#d1861a'],n:['ليمون · برغموت · نعناع','Lemon · bergamot · mint']},
+{id:'winter-oud',ar:'عود الشتاء',en:'Winter Oud',fam:'oud',g:'unisex',p:[2100,3150],isNew:true,st:[8,6],sold:8,c:['#7a3218','#220d06'],n:['عود · هيل · تبغ','Oud · cardamom · tobacco']},
+{id:'dew-rose',ar:'ورد الندى',en:'Dew Rose',fam:'floral',g:'women',p:[1390,2090],old:1590,st:[13,7],sold:6,c:['#f4cbc2','#c57d70'],n:['ورد · لوتس · مسك أبيض','Rose · lotus · white musk']},
+{id:'golden-vetiver',ar:'فيتيفر ذهبي',en:'Golden Vetiver',fam:'fresh',g:'men',p:[1350,2030],st:[19,12],sold:10,c:['#c9a64e','#6b5118'],n:['فيتيفر · بخور · حمضيات','Vetiver · incense · citrus']},
+{id:'date-blossom',ar:'زهر التمر',en:'Date Blossom',fam:'oriental',g:'women',p:[1750,2650],st:[11,17],sold:13,c:['#e6a57e','#8d4a2c'],n:['تمر · زهر · عنبر','Date · blossom · amber']},
+{id:'oasis-mint',ar:'نعناع الواحة',en:'Oasis Mint',fam:'fresh',g:'unisex',p:[990,1490],st:[24,21],sold:18,c:['#bfe6cd','#3f8069'],n:['نعناع · تفاح أخضر · ورق','Mint · green apple · leaves']},
+{id:'night-ambergris',ar:'عنبر الليل',en:'Night Ambergris',fam:'oriental',g:'men',p:[2250,3390],st:[6,5],sold:7,c:['#84502d','#2a1409'],n:['عنبر · جوز · صندل','Ambergris · nutmeg · sandalwood']},
+{id:'cairo-incense',ar:'بخور القاهرة',en:'Cairo Incense',fam:'woody',g:'unisex',p:[1620,2450],st:[15,13],sold:16,c:['#a48666','#3a2a1a'],n:['بخور · عود خفيف · تراب','Incense · light oud · earth']},
+{id:'horizon-iris',ar:'زهرة الأفق',en:'Horizon Iris',fam:'floral',g:'men',p:[1420,2140],st:[9,10],sold:4,c:['#bcaadb','#4e3f74'],n:['سوسن · ليلك · خشب','Iris · lilac · wood']},
+{id:'ember-leather',ar:'جلد الجمر',en:'Ember Leather',fam:'woody',g:'men',p:[1790,2690],isNew:true,st:[12,8],sold:5,c:['#b1481f','#3f1409'],n:['جلد · قرفة · عود','Leather · cinnamon · oud']},
+{id:'pearl-musk',ar:'لؤلؤ المسك',en:'Pearl Musk',fam:'woody',g:'women',p:[1320,1990],st:[20,16],sold:3,c:['#f8f0e2','#cbb596'],n:['مسك · لؤلؤ · باتشولي','Musk · pearl · patchouli']},
+{id:'sea-salt',ar:'ملح البحر',en:'Sea Salt',fam:'fresh',g:'unisex',p:[1240,1860],old:1450,st:[23,18],sold:20,c:['#a3d6d3','#2d6c69'],n:['بحر · ملح · صبار','Sea · salt · cactus']},
+{id:'golden-oud',ar:'عود ذهبي',en:'Golden Oud',fam:'oud',g:'women',p:[2400,3600],st:[5,7],sold:2,c:['#d7a64c','#5b3210'],n:['عود · ورد · عنبر','Oud · rose · amber']}
 ];
 /* The two photos, written once. The build replaces these with data URIs (single file) or with the assets/ paths (repo). */
 const PH = {gold:'__PH_GOLD__', spray:'__PH_SPRAY__'};
@@ -1220,6 +1242,14 @@ function normalize(p){
   }
   delete p.old;
   p.pin = !!p.pin;
+  /* Stock per size: {50: n, 100: m}. Demo products carry `st` = [50 ml, 100 ml]. Older saved products have neither,
+     so they get a fixed number from 5 to 25 based on their id (same number every time). */
+  if(!p.stock){
+    let h = 0; String(p.id).split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) % 997; });
+    const st = Array.isArray(p.st) ? p.st : [5 + (h % 21), 5 + ((h * 7 + 3) % 21)];
+    p.stock = { 50: st[0], 100: st[1] };
+  }
+  delete p.st;
   return p;
 }
 function cloneDefaults(){ return DEFAULT_PRODUCTS.map(p => normalize(JSON.parse(JSON.stringify(p)))); }
@@ -1262,6 +1292,60 @@ function viewCounts(){ return { offers: PRODUCTS.filter(offerOn).length, best: P
 function saveProducts(){ writeJSON('mp_products', PRODUCTS); reindex(); }
 function loadOrders(){ const o = readJSON('mp_orders', []); ORDERS = Array.isArray(o) ? o : []; }
 function saveOrders(){ writeJSON('mp_orders', ORDERS); }
+
+/* STOCK. Each product has a stock count per size (50 ml and 100 ml). Stock is held in localStorage like the rest of the demo.
+   IMPORTANT, read this before relying on it: this is a browser-only demo. localStorage is shared only by tabs in the SAME browser.
+   The read-check-write in placeOrder() runs in one step with no waiting in between, so two tabs of this browser cannot
+   interleave inside it, and the storage event keeps other tabs in step. But nothing here is an atomic database write:
+   two different devices, or two browsers, each see their own copy and can both sell the last unit. Real simultaneous-order
+   safety needs a server, with an atomic stock decrement (a planned Supabase step: UPDATE ... SET stock = stock - n WHERE stock >= n).
+   Until then, treat this stock check as a demo of the rules, not as a guarantee. */
+const LOW_STOCK = 3;
+function stockOf(p, size){
+  const v = p && p.stock ? Math.floor(Number(p.stock[size])) : 0;
+  return v > 0 ? v : 0;
+}
+/* How many of this size the customer's own cart still lets them add. */
+function inCart(id, size){
+  const l = S.cart.find(x => x.id === id && x.size === size);
+  return l ? l.qty : 0;
+}
+function availFor(p, size){ return Math.max(0, stockOf(p, size) - inCart(p.id, size)); }
+/* Keeps every cart line within the stored stock. Returns short notes for lines that were cut or removed. */
+function clampCart(){
+  const notes = [];
+  S.cart = S.cart.filter(l => {
+    const p = BY[l.id];
+    if(!p) return false;
+    const have = stockOf(p, l.size);
+    if(have < 1){ notes.push(`${nm(p)} (${l.size} ${t('ml')}): ${t('sold_out')}`); return false; }
+    if(l.qty > have){ notes.push(`${nm(p)} (${l.size} ${t('ml')}): ${t('stock_max').replace('{x}', have)}`); l.qty = have; }
+    return true;
+  });
+  return notes;
+}
+/* Takes (dir = -1) or gives back (dir = +1) stock for a list of order lines. Callers load the stored products first.
+   Returns false, and changes nothing, when taking would go below zero. */
+function adjustStock(items, dir){
+  if(dir < 0 && items.some(i => !BY[i.id] || stockOf(BY[i.id], i.size) < i.qty)) return false;
+  items.forEach(i => {
+    const p = BY[i.id];
+    if(!p) return;
+    p.stock[i.size] = Math.max(0, stockOf(p, i.size) + dir * i.qty);
+  });
+  saveProducts();
+  return true;
+}
+/* The message under a card, quick view or cart line. want = how many the customer is picking, have = most they can get. */
+function stockHint(p, size, want, have){
+  const st = stockOf(p, size);
+  if(st < 1) return { txt: t('sold_out'), cls: 'out' };
+  if(have < 1) return { txt: t('in_cart_all'), cls: 'out' };
+  if(want >= have) return { txt: t('stock_max').replace('{x}', have), cls: 'limit' };
+  if(st <= LOW_STOCK) return { txt: t('low_stock').replace('{x}', st), cls: 'low' };
+  return null;
+}
+function hintHTML(h){ return h ? `<p class="stk ${h.cls}" role="status">${h.txt}</p>` : ''; }
 
 const S = { lang:'ar', gender:'all', fams:new Set(), max:2400, q:'', sort:'featured', view:'all', page:1, cart:[], qv:null, qvSize:50, qvQty:1 };
 const A = { authed:false, tab:'orders', q:'', status:'all' };
@@ -1325,10 +1409,20 @@ function list(){
   return a.sort(k[S.sort]);
 }
 
+/* The size the card's add button adds: 50 ml if it has stock, else 100 ml. null when nothing can be added. */
+function cardSize(p){
+  if(availFor(p, 50) > 0) return 50;
+  if(availFor(p, 100) > 0) return 100;
+  return null;
+}
 function card(p, i){
   const off = offerOn(p);
   const was = off ? `<s>${fmt(p.p[0])}</s> ` : '';
-  return `<article class="card" style="--d:${Math.min(i,8)*70}ms">
+  const sz = cardSize(p);
+  const total = stockOf(p, 50) + stockOf(p, 100);
+  const hint = sz ? stockHint(p, sz, 0, availFor(p, sz)) : { txt: total < 1 ? t('sold_out') : t('in_cart_all'), cls: 'out' };
+  const addLabel = total < 1 ? t('sold_out') : sz ? t('add') : t('in_cart_all');
+  return `<article class="card${total < 1 ? ' is-out' : ''}" style="--d:${Math.min(i,8)*70}ms">
   <button class="media" data-qv="${p.id}" aria-label="${t('quick')}: ${esc(nm(p))}">
     ${p.isNew ? `<span class="badge b-new">${t('new')}</span>` : ''}
     ${off ? `<span class="badge b2">${t('sale')} -${offerPct(p)}%</span>` : ''}
@@ -1338,9 +1432,10 @@ function card(p, i){
   <div class="cbody">
     <p class="meta">${genName(p.g)} · ${famName(p.fam)}</p>
     <h3 class="cname">${esc(nm(p))}</h3>
+    ${hintHTML(hint)}
     <div class="cfoot">
       <p class="price"><small>${t('from')}</small> ${was}${fmt(priceOf(p, 50))} <small>${cur()}</small></p>
-      <button class="add" data-add="${p.id}">${t('add')}</button>
+      <button class="add" data-add="${p.id}" data-size="${sz || 50}" ${sz ? '' : 'disabled'}>${addLabel}</button>
     </div>
   </div>
 </article>`;
@@ -1434,7 +1529,8 @@ function closeModal(sel){
   m.classList.remove('open'); m.setAttribute('aria-hidden', 'true');
 }
 function openQV(id){
-  S.qv = id; S.qvSize = 50; S.qvQty = 1;
+  const p = BY[id];
+  S.qv = id; S.qvSize = (p && availFor(p, 50) < 1 && availFor(p, 100) > 0) ? 100 : 50; S.qvQty = 1;
   renderQV();
   lastFocus = document.activeElement;
   openModal('#qv');
@@ -1450,9 +1546,19 @@ function renderQV(){
   $('#qvNotes').textContent = notes(p);
   const was = offerOn(p) ? `<s>${fmt(regPrice(p, S.qvSize) * S.qvQty)}</s> ` : '';
   $('#qvPrice').innerHTML = `${was}${fmt(priceOf(p, S.qvSize) * S.qvQty)} <small>${cur()}</small>`;
+  /* Stock: the picked size's limit is what the customer can still add (stock minus their cart). */
+  const sz = S.qvSize, have = availFor(p, sz);
+  if(S.qvQty > Math.max(1, have)) S.qvQty = Math.max(1, have);
   $('#qvSizes').innerHTML = [50,100].map(s =>
-    `<button class="size-btn" role="radio" aria-checked="${s===S.qvSize}" data-qvsize="${s}">${s} ${t('ml')}</button>`).join('');
+    `<button class="size-btn" role="radio" aria-checked="${s===S.qvSize}" data-qvsize="${s}" ${stockOf(p, s) < 1 ? 'disabled' : ''}>${s} ${t('ml')}</button>`).join('');
   $('#qvQty').textContent = S.qvQty;
+  $('#qv [data-qq="1"]').disabled = S.qvQty >= have;
+  $('#qv [data-qq="-1"]').disabled = S.qvQty <= 1;
+  $('#qvAdd').disabled = have < 1;
+  const h = stockHint(p, sz, S.qvQty, have);
+  const sEl = $('#qvStock');
+  sEl.textContent = h ? h.txt : '';
+  sEl.className = 'qv-stock' + (h ? ' ' + h.cls : '');
 }
 function closeQV(){
   closeModal('#qv');
@@ -1460,15 +1566,27 @@ function closeQV(){
 }
 
 /* Cart */
+/* The one gate for adding: never more than the stock left after what is already in the cart. */
 function addCart(id, size, qty){
+  const p = BY[id];
+  if(!p) return false;
+  const have = availFor(p, size);
+  if(have < 1){
+    toast(stockOf(p, size) < 1 ? t('sold_out') + ' · ' + nm(p) : t('in_cart_all'));
+    return false;
+  }
+  const add = Math.min(qty, have);
   const l = S.cart.find(x => x.id === id && x.size === size);
-  if(l) l.qty += qty; else S.cart.push({id, size, qty});
+  if(l) l.qty += add; else S.cart.push({id, size, qty:add});
   updateCart(true);
-  toast(t('added') + ' · ' + nm(BY[id]));
+  toast(add < qty ? t('stock_max').replace('{x}', have) : t('added') + ' · ' + nm(p));
+  return true;
 }
 function changeLine(id, size, d){
   const l = S.cart.find(x => x.id === id && x.size === size);
   if(!l) return;
+  const p = BY[id], st = p ? stockOf(p, size) : 0;
+  if(d > 0 && l.qty >= st){ toast(t('stock_max').replace('{x}', st)); return; }
   l.qty += d;
   if(l.qty < 1) S.cart = S.cart.filter(x => x !== l);
   updateCart(false);
@@ -1477,8 +1595,28 @@ function removeLine(id, size){
   S.cart = S.cart.filter(x => !(x.id === id && x.size === size));
   updateCart(false);
 }
+/* Updates the shop cards in place after a cart or stock change: hint, Add label and disabled state.
+   The grid is not redrawn, so the cards do not replay their entrance animation. */
+function syncCards(){
+  document.querySelectorAll('#grid .card').forEach(a => {
+    const btn = a.querySelector('[data-add]');
+    const p = btn && BY[btn.dataset.add];
+    if(!p) return;
+    const sz = cardSize(p);
+    const total = stockOf(p, 50) + stockOf(p, 100);
+    const hint = sz ? stockHint(p, sz, 0, availFor(p, sz)) : { txt: total < 1 ? t('sold_out') : t('in_cart_all'), cls: 'out' };
+    a.classList.toggle('is-out', total < 1);
+    const old = a.querySelector('.stk');
+    if(old) old.outerHTML = hintHTML(hint);
+    else a.querySelector('.cfoot').insertAdjacentHTML('beforebegin', hintHTML(hint));
+    btn.dataset.size = sz || 50;
+    btn.disabled = !sz;
+    btn.textContent = total < 1 ? t('sold_out') : sz ? t('add') : t('in_cart_all');
+  });
+}
 function updateCart(bumpIt){
-  S.cart = S.cart.filter(l => BY[l.id]);
+  const notes = clampCart();
+  if(notes.length) toast(notes.join(' · '));
   const n = S.cart.reduce((s,l) => s + l.qty, 0);
   ['#cartCount', '#mCount'].forEach(sel => {
     const c = $(sel);
@@ -1486,6 +1624,7 @@ function updateCart(bumpIt){
     if(bumpIt){ c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
   });
   renderCart();
+  syncCards();
 }
 function renderCart(){
   const body = $('#cartBody');
@@ -1503,10 +1642,11 @@ function renderCart(){
             <div class="qty" role="group" aria-label="${t('size')}">
               <button data-cq="-1" data-id="${l.id}" data-size="${l.size}" aria-label="−">−</button>
               <span>${l.qty}</span>
-              <button data-cq="1" data-id="${l.id}" data-size="${l.size}" aria-label="+">+</button>
+              <button data-cq="1" data-id="${l.id}" data-size="${l.size}" aria-label="+" ${l.qty >= stockOf(p, l.size) ? 'disabled' : ''}>+</button>
             </div>
             <button class="rm" data-remove="1" data-id="${l.id}" data-size="${l.size}">${t('remove')}</button>
           </div>
+          ${hintHTML(stockHint(p, l.size, l.qty, stockOf(p, l.size)))}
         </div>
         <b class="cprice">${fmt(priceOf(p, l.size) * l.qty)} ${cur()}</b>
       </div>`;
@@ -1544,24 +1684,45 @@ function openCheckout(){
   setTimeout(() => { const n = $('#coName'); if(n) n.focus({preventScroll:true}); }, 350);
 }
 function placeOrder(){
+  if(!S.cart.length) return;
   const name = $('#coName').value.trim();
   const phone = $('#coPhone').value.trim();
   const addr = $('#coAddr').value.trim();
   const extra = $('#coNotes').value.trim();
   const digits = phone.replace(/[\s+\-()]/g, '');
   if(!name || !/^\d{8,15}$/.test(digits) || !addr){ $('#coErr').textContent = t('co_bad'); return; }
+  /* Stock check, all in one step with no waiting: read the stored products and orders again, cut any cart line
+     that is now above the stock (or gone), and only then take the stock and save. If anything was cut, the order
+     stops here and the customer sees what changed; they press confirm again to place the smaller order. */
+  loadProducts();
+  loadOrders();
+  const notes = clampCart();
+  updateCart(false);
+  if(notes.length){
+    if(!S.cart.length){
+      closeModal('#co');
+      toast(t('stock_cart_empty'));
+      openCart();
+      return;
+    }
+    $('#coErr').textContent = t('stock_changed') + ' ' + notes.join(' · ') + '. ' + t('stock_recheck');
+    return;
+  }
   const items = S.cart.map(l => {
     const p = BY[l.id];
     return { id:l.id, ar:p.ar, en:p.en, size:l.size, qty:l.qty, unit:priceOf(p, l.size) };
   });
+  if(!adjustStock(items, -1)){
+    $('#coErr').textContent = t('stock_changed') + ' ' + t('stock_recheck');
+    return;
+  }
   const total = items.reduce((s,i) => s + i.unit * i.qty, 0);
   const now = new Date();
   const order = {
     id: 'MP' + now.getTime().toString(36).toUpperCase().slice(-6),
     name, phone, address: addr, notes: extra, items, total,
-    date: now.toISOString(), status: 'new'
+    date: now.toISOString(), status: 'new', held: true
   };
-  loadOrders();
   ORDERS.push(order);
   saveOrders();
   S.cart = [];
@@ -1858,9 +2019,12 @@ function renderProducts(){
     const on = offerOn(p), n = BUYERS[p.id] || 0;
     const after = p.offer && p.offer.after ? p.offer.after : '';
     const bad = p.offer && p.offer.on && !on;
-    return `<article class="pcard">
+    const s50 = stockOf(p, 50), s100 = stockOf(p, 100);
+    const low = Math.min(s50, s100) <= LOW_STOCK;
+    const stTag = Math.min(s50, s100) < 1 ? `<span class="tag-low out">${t('p_out_tag')}</span>` : low ? `<span class="tag-low">${t('p_low_tag')}</span>` : '';
+    return `<article class="pcard${low ? ' is-low' : ''}">
   <div class="pcard-head">
-    <div><h3>${esc(p.ar)}</h3><p class="small">${esc(p.en)} · ${genName(p.g)} · ${famName(p.fam)}</p>${isBest(p) ? `<p class="small"><span class="tag-best">${t('p_bestTag')}</span></p>` : ''}</div>
+    <div><h3>${esc(p.ar)}</h3><p class="small">${esc(p.en)} · ${genName(p.g)} · ${famName(p.fam)}</p>${isBest(p) ? `<p class="small"><span class="tag-best">${t('p_bestTag')}</span></p>` : ''}${stTag ? `<p class="small">${stTag}</p>` : ''}</div>
     <div class="buyers"><b>${n}</b><span>${t('p_buyers')}</span></div>
   </div>
   <div class="pcard-grid">
@@ -1868,6 +2032,8 @@ function renderProducts(){
     <label class="field"><span>${t('p_name_en')}</span><input type="text" data-pname="${p.id}" data-key="en" value="${esc(p.en)}"></label>
     <label class="field"><span>${t('p_before50')}</span><input type="number" min="1" inputmode="numeric" data-pprice="${p.id}" data-idx="0" value="${p.p[0]}"></label>
     <label class="field"><span>${t('p_p100')}</span><input type="number" min="1" inputmode="numeric" data-pprice="${p.id}" data-idx="1" value="${p.p[1]}"></label>
+    <label class="field"><span>${t('p_stock50')}</span><input type="number" min="0" inputmode="numeric" data-pstock="${p.id}" data-idx="0" value="${s50}"></label>
+    <label class="field"><span>${t('p_stock100')}</span><input type="number" min="0" inputmode="numeric" data-pstock="${p.id}" data-idx="1" value="${s100}"></label>
   </div>
   <fieldset class="offer-box">
     <legend>${t('offer')}</legend>
@@ -1900,16 +2066,18 @@ function addProduct(){
   const ar = $('#pAr').value.trim(), en = $('#pEn').value.trim();
   const a = Math.round(+$('#pP50').value), b = Math.round(+$('#pP100').value);
   if((!ar && !en) || !(a > 0) || !(b > 0)){ $('#pErr').textContent = t('p_need'); return; }
+  const s50 = Math.max(0, Math.floor(+$('#pS50').value) || 0), s100 = Math.max(0, Math.floor(+$('#pS100').value) || 0);
   PRODUCTS.push({
     id: 'p-' + Date.now().toString(36),
     ar: ar || en, en: en || ar,
     fam: $('#pF').value, g: $('#pG').value,
-    p: [a, b], sold: 0, isNew: true,
+    p: [a, b], sold: 0, isNew: true, stock: {50: s50, 100: s100},
     c: [$('#pC1').value, $('#pC2').value],
     n: [$('#pNA').value.trim() || ar || en, $('#pNE').value.trim() || en || ar]
   });
   saveProducts();
   ['#pAr','#pEn','#pP50','#pP100','#pNA','#pNE'].forEach(s => { $(s).value = ''; });
+  $('#pS50').value = '10'; $('#pS100').value = '10';
   $('#pErr').textContent = '';
   afterProductChange(t('p_added'));
 }
@@ -1971,12 +2139,18 @@ document.addEventListener('click', e => {
   if(el.hasAttribute('data-close')){ closeAll(); return; }
   if(el.hasAttribute('data-sound')){ toggleSound(); return; }
   if(el.dataset.qv){ openQV(el.dataset.qv); return; }
-  if(el.dataset.add){ addCart(el.dataset.add, 50, 1); return; }
+  if(el.dataset.add){ addCart(el.dataset.add, +(el.dataset.size || 50), 1); return; }
   if(el.hasAttribute('data-cart')){ openCart(); return; }
   if(el.dataset.gender !== undefined && el.tagName === 'A'){ e.preventDefault(); if(el.dataset.gender === 'all') { clearFilters(); $('#shop').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); } else setGender(el.dataset.gender); return; }
   if(el.dataset.gender){ e.preventDefault(); setGender(el.dataset.gender); return; }
   if(el.dataset.page){ goPage(+el.dataset.page); return; }
-  if(el.dataset.qq){ S.qvQty = Math.max(1, Math.min(20, S.qvQty + (+el.dataset.qq))); renderQV(); return; }
+  if(el.dataset.qq){
+    const p = BY[S.qv], have = p ? Math.min(20, availFor(p, S.qvSize)) : 1;
+    const want = S.qvQty + (+el.dataset.qq);
+    if(want > have && have >= 1) toast(t('stock_max').replace('{x}', have));
+    S.qvQty = Math.max(1, Math.min(Math.max(1, have), want));
+    renderQV(); return;
+  }
   if(el.dataset.qvsize){ S.qvSize = +el.dataset.qvsize; renderQV(); return; }
   if(el.dataset.cq){ changeLine(el.dataset.id, +el.dataset.size, +el.dataset.cq); return; }
   if(el.dataset.remove){ removeLine(el.dataset.id, +el.dataset.size); return; }
@@ -2002,6 +2176,8 @@ document.addEventListener('click', e => {
       setTimeout(() => { if(el.isConnected){ el.dataset.armed = '0'; el.textContent = t('o_delete'); } }, 4000);
       return;
     }
+    const gone = ORDERS.find(o => o.id === id);
+    if(gone && gone.held && gone.status !== 'cancelled'){ loadProducts(); adjustStock(gone.items, +1); }
     ORDERS = ORDERS.filter(o => o.id !== id);
     saveOrders();
     renderStats(); renderOrders();
@@ -2036,11 +2212,41 @@ document.addEventListener('change', e => {
   if(el.dataset && el.dataset.ostatus){
     const o = ORDERS.find(x => x.id === el.dataset.ostatus);
     if(!o) return;
+    /* Stock follows the order: cancelling gives it back once; reopening a cancelled order takes it again,
+       and is refused (the status stays as it was) if the stock is no longer there. Orders made before stock
+       existed carry no `held` flag and do not touch stock. */
+    const wasCancelled = o.status === 'cancelled', nowCancelled = el.value === 'cancelled';
+    if(o.held && !wasCancelled && nowCancelled){
+      loadProducts();
+      adjustStock(o.items, +1);
+    } else if(o.held && wasCancelled && !nowCancelled){
+      loadProducts();
+      if(!adjustStock(o.items, -1)){
+        el.value = o.status;
+        toast(t('stock_reopen_fail'));
+        return;
+      }
+    }
     o.status = el.value;
     saveOrders();
     renderStats(); renderOrders();
     if(!$('#orderModal').hidden && $('#orderModal').classList.contains('open')) openDetail(o.id);
     toast(t('o_moved') + ': ' + statusLabel(o.status));
+    return;
+  }
+  if(el.dataset && el.dataset.pstock){
+    loadProducts();
+    const p = BY[el.dataset.pstock];
+    const size = +el.dataset.idx === 1 ? 100 : 50;
+    const v = Math.floor(Number(el.value));
+    if(!p) return;
+    if(el.value.trim() !== '' && v >= 0){
+      p.stock[size] = v;
+      saveProducts();
+      afterProductChange(t('p_saved'));
+    } else {
+      el.value = stockOf(p, size);
+    }
     return;
   }
   if(el.dataset && el.dataset.pprice){
@@ -2227,6 +2433,20 @@ function init(){
   setTimeout(() => $('#intro').classList.add('gone'), reduce ? 0 : 1300);
   route();
   window.addEventListener('hashchange', route);
+  /* Another tab changed the demo data: reload it, cut any cart line that no longer fits,
+     and redraw what is on screen. This keeps tabs on the same browser in step; it is not
+     a substitute for a server-side stock decrement across devices. */
+  window.addEventListener('storage', e => {
+    if(e.key && e.key !== 'mp_products' && e.key !== 'mp_orders') return;
+    loadProducts();
+    loadOrders();
+    const notes = clampCart();
+    if(notes.length) toast(notes.join(' · '));
+    render();
+    updateCart(false);
+    if(window.location.hash === '#admin' && A.authed) renderAdmin();
+    if(S.qv) renderQV();
+  });
 }
 init();
 })();
