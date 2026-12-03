@@ -108,25 +108,26 @@ html[lang="en"] .hero-title{font-weight:700;font-size:clamp(2.6rem,6.6vw,5.4rem)
 .btn-wide{width:100%}
 
 .reel-wrap{position:relative;z-index:1;margin-top:56px;padding-bottom:clamp(22px,4.5vw,40px)}
-.strip-band{position:relative;background:#0b0402;padding:18px 0;overflow:hidden;border-block:1px solid rgba(201,161,74,.3)}
+/* direction:ltr on the band: the track is anchored at the left edge and moves left in RTL and LTR pages alike. */
+.strip-band{position:relative;direction:ltr;background:#0b0402;padding:18px 0;overflow:hidden;border-block:1px solid rgba(201,161,74,.3)}
 .strip-band::before,.strip-band::after{content:"";position:absolute;inset-inline:0;height:9px;background:repeating-linear-gradient(90deg,#3a1a10 0 12px,transparent 12px 26px)}
 .strip-band::before{top:4px}
 .strip-band::after{bottom:4px}
-.strip{display:flex;width:max-content;animation:reel 70s linear infinite}
-.strip-band:hover .strip,.strip-band:focus-within .strip{animation-play-state:paused}
-@keyframes reel{to{transform:translate3d(-50%,0,0)}}
+/* The reel never stops: two identical halves, moved by exactly one half per cycle, at constant speed. */
+.strip{display:flex;flex-wrap:nowrap;width:max-content;animation:reel 140s linear infinite;will-change:transform}
+@keyframes reel{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 .fr{position:relative;flex:0 0 auto;width:250px;height:172px;margin:0 6px;overflow:hidden;background:radial-gradient(circle at 50% 36%,var(--lite) 0%,var(--dark) 74%);border-radius:3px}
-.fr::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,240,205,.28) 50%,transparent 65%);transform:translateX(-100%);animation:sweep 5.5s ease-in-out infinite}
-.fr:nth-child(3n)::after{animation-delay:1.8s}
+.fr::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,240,205,.28) 50%,transparent 65%);transform:translateX(-100%);animation:sweep 5.5s linear infinite;animation-delay:var(--sd,0s)}
 @keyframes sweep{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 .fr .bottle{position:absolute;top:10px;left:50%;transform:translateX(-50%);height:calc(100% - 36px);width:auto;aspect-ratio:120/180}
 .fr .num{position:absolute;bottom:7px;inset-inline-start:12px;margin:0;font-size:13px;letter-spacing:.02em;color:var(--gold-soft);font-family:var(--font-en);font-style:italic;font-weight:500}
+html[lang="ar"] .fr{direction:rtl}
 html[lang="ar"] .fr .num{font-family:var(--font-ar);font-style:normal;font-weight:600}
 @media(min-width:900px){.fr{width:300px;height:200px}}
 
 /* Ticker */
-.ticker{background:var(--paper);border-block:1px solid var(--line);overflow:hidden;padding:16px 0}
-.ticker-track{display:flex;width:max-content;animation:tick 48s linear infinite}
+.ticker{direction:ltr;background:var(--paper);border-block:1px solid var(--line);overflow:hidden;padding:16px 0}
+.ticker-track{display:flex;width:max-content;animation:tick 144s linear infinite}
 .tk{display:flex;align-items:center;flex-shrink:0}
 .tk span{font-family:var(--font-display);font-size:1.25rem;color:var(--brown-deep);padding:0 26px;white-space:nowrap}
 .tk i{width:8px;height:8px;background:var(--gold);transform:rotate(45deg);flex-shrink:0}
@@ -352,8 +353,11 @@ th{font-size:.84rem;color:var(--muted);font-weight:700;background:var(--paper)}
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  /* Reduced motion slows the strip and the ticker down (3x); it does not stop them. */
+  .strip{animation:reel 420s linear infinite!important}
+  .ticker-track{animation:tick 432s linear infinite!important}
+  .fr::after{animation:sweep 16.5s linear infinite!important;animation-delay:var(--sd,0s)!important}
   html.js [data-reveal]{opacity:1;transform:none}
-  .strip-band{overflow-x:auto}
   .intro{display:none}
 }
 </style>
@@ -1013,12 +1017,19 @@ function bindBottles(){
   $$('[data-bottle]').forEach(el => { if(BY[el.dataset.bottle]) el.innerHTML = bottle(BY[el.dataset.bottle]); });
 }
 
-/* Film-strip reel in the hero: the frames run twice so the loop has no gap. */
+/* Film-strip reel in the hero: an endless loop.
+   The pool is written twice per half, so one half is wide enough for any screen.
+   The track is two identical halves; the CSS moves it by exactly one half, so the
+   reset lands on an identical picture and no seam shows. Each frame's shine delay
+   depends only on its place in the pool, so copies match in every frame. */
 function reelRender(){
   const picks = REEL_IDS.map(id => BY[id]).filter(Boolean);
   const pool = picks.length ? picks : PRODUCTS.slice(0, 8);
-  const one = pool.map(p => `<figure class="fr" style="--lite:${p.c[0]};--dark:${p.c[1]}">${bottle(p)}<figcaption class="num">${esc(nm(p))}</figcaption></figure>`).join('');
-  $('#reel').innerHTML = one + one.replace(/<figure /g, '<figure aria-hidden="true" ');
+  const n = pool.length;
+  const frame = (p, i) => `<figure class="fr" style="--lite:${p.c[0]};--dark:${p.c[1]};--sd:${(i + 1) % 3 === 0 ? '1.8s' : '0s'}">${bottle(p)}<figcaption class="num">${esc(nm(p))}</figcaption></figure>`;
+  const half = pool.concat(pool).map((p, i) => frame(p, i % n)).join('');
+  const hidden = half.replace(/<figure /g, '<figure aria-hidden="true" ');
+  $('#reel').innerHTML = half + hidden;
 }
 
 /* Quick view */
@@ -1342,7 +1353,7 @@ function applyI18n(){
 }
 function renderTicker(){
   const items = t('ticker').split('·').map(s => s.trim());
-  const grp = items.map(x => `<span>${x}</span><i></i>`).join('');
+  const grp = items.map(x => `<span>${x}</span><i></i>`).join('').repeat(3);
   $('#ticker').innerHTML = `<div class="tk">${grp}</div><div class="tk" aria-hidden="true">${grp}</div>`;
 }
 function setLang(l){
