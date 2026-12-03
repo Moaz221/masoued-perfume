@@ -193,7 +193,8 @@ legend,.f-label{font-weight:700;font-size:.9rem;color:var(--brown-deep);padding:
 .search input,.sort select{height:46px;border:1px solid var(--line);border-radius:999px;padding:0 18px;background:#fff;font:inherit;color:var(--ink);width:100%}
 .sort{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted)}
 .sort select{width:auto;padding:0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px;transition:opacity .26s,transform .26s}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;transition:opacity .26s,transform .26s}
+@media(min-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}}
 .grid.out{opacity:0;transform:translateY(8px)}
 .card{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;min-width:0;animation:cardIn .8s var(--ease) both;animation-delay:var(--d,0ms)}
 @keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
@@ -214,6 +215,22 @@ legend,.f-label{font-weight:700;font-size:.9rem;color:var(--brown-deep);padding:
 .price s{color:var(--muted);font-weight:500;font-size:.85rem;margin-inline-start:4px}
 .add{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--brown);color:var(--brown);font-weight:700;font-size:.85rem;transition:all .3s}
 .add:hover{background:var(--brown);color:#fff}
+/* Phone (360-430px): two cards side by side, so four are on screen at once in a 2x2 under the sticky header.
+   Compact cards: a square bottle picture, smaller paddings, text never under 12px, a full-width add button. */
+@media(max-width:639px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .media{aspect-ratio:1/1}
+  .bwrap{padding:9% 0 11%}
+  .badge{top:8px;inset-inline-start:8px;padding:2px 8px;line-height:1.35}
+  .badge.b2{top:34px}
+  .cbody{padding:8px 10px 10px}
+  .meta{font-size:12px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cname{font-size:15px;line-height:1.35;margin:2px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .cfoot{flex-direction:column;align-items:stretch;gap:6px}
+  .price{font-size:14px;line-height:1.5}
+  .price small,.price s{font-size:12px}
+  .add{width:100%;min-height:38px;padding:0 8px;font-size:13px}
+}
 .empty{text-align:center;color:var(--muted);padding:40px 0}
 .pager{display:flex;gap:8px;justify-content:center;margin-top:34px;flex-wrap:wrap}
 .pg{min-width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-weight:700}
