@@ -390,6 +390,58 @@ th{font-size:.84rem;color:var(--muted);font-weight:700;background:var(--paper)}
   html.js [data-reveal]{opacity:1;transform:none}
   .intro{display:none}
 }
+
+/* Shop views: all, offers, best sellers */
+.views{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.views button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-size:.92rem;font-weight:700;color:var(--brown-deep);cursor:pointer;transition:all .25s}
+.views button[aria-pressed="true"]{background:var(--brown-deep);color:#f6ead2;border-color:var(--brown-deep)}
+.views button[hidden]{display:none}
+.views button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.views .cnt{opacity:.8;font-weight:400;margin-inline-start:4px;font-variant-numeric:tabular-nums}
+
+/* Old price struck through when an offer is on */
+.price s{color:var(--muted);text-decoration:line-through;font-weight:400;margin-inline-end:2px}
+
+/* Sound toggle (header) and thank-you overlay after an order. Motion here is switched off by the reduced-motion rule above. */
+.icon-btn .snd-x{display:none}
+.icon-btn.muted{color:var(--muted)}
+.icon-btn.muted .wave{display:none}
+.icon-btn.muted .snd-x{display:inline}
+.thanks{background:rgba(20,8,4,.74)}
+.thanks-card{margin:auto;width:min(440px,100%);text-align:center;background:var(--cream);border:1px solid var(--gold);border-radius:10px;padding:34px 24px 24px;display:grid;justify-items:center;gap:12px}
+.thanks.open .thanks-card{animation:thanksIn .5s var(--ease) both}
+@keyframes thanksIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.thanks-mark{width:72px;height:72px;color:var(--gold)}
+.thanks.open .thanks-mark{animation:thanksPop .6s .15s var(--ease) both}
+@keyframes thanksPop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+.thanks-mark svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.thanks-card h2{margin:0;font-size:1.4rem;line-height:1.6;color:var(--brown-deep)}
+.thanks-en{margin:0;color:var(--muted);font-size:1rem}
+.thanks-no{margin:0;font-weight:700;color:var(--brown);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.thanks-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.price s{margin-inline-end:4px}
+
+/* Admin product cards: work on a phone and on a desktop */
+.adm-note{font-size:.92rem;color:var(--muted);margin:0 0 14px}
+.plist{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:14px;min-width:0}
+.pcard-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.pcard-head h3{margin:0;font-size:1.05rem;color:var(--brown-deep);overflow-wrap:anywhere}
+.pcard-head .small{overflow-wrap:anywhere}
+.buyers{display:grid;justify-items:end;gap:4px;flex-shrink:0}
+.buyers b{font-family:var(--font-display);font-size:1.5rem;color:var(--brown-deep);line-height:1;font-variant-numeric:tabular-nums}
+.buyers span{font-size:.85rem;color:var(--muted);text-align:end}
+.tag-best{display:inline-block;background:var(--gold-soft);color:var(--brown-deep);border-radius:999px;padding:3px 10px;font-size:.82rem;font-weight:700}
+.pcard-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));min-width:0}
+.pcard .field input{min-height:44px;font-size:16px;font-variant-numeric:tabular-nums}
+.offer-box{border:1px dashed var(--gold);border-radius:6px;padding:12px;margin:0;display:grid;gap:10px;min-width:0}
+.offer-box legend{font-weight:700;color:var(--brown-deep);padding:0 6px;font-size:.95rem}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;color:var(--brown-deep);font-size:.95rem;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--brown);flex-shrink:0}
+.pct-out{margin:0;display:grid;gap:6px;font-size:.9rem;color:var(--muted)}
+.pct-out b{font-size:1.2rem;color:var(--ok);font-variant-numeric:tabular-nums}
+.pcard .acts{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.pcard .err{min-height:0}
 </style>
 </head>
 <body>
@@ -410,6 +462,7 @@ th{font-size:.84rem;color:var(--muted);font-weight:700;background:var(--paper)}
     <div class="hdr-tools">
       <button class="icon-btn" id="openSearch" aria-label="بحث" data-i18n-aria="search_label"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
       <button class="lang" data-lang-toggle data-i18n="lang_btn">English</button>
+      <button class="icon-btn" id="soundBtn" data-sound aria-pressed="false" aria-label="صوت الترحيب"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="snd-x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
       <button class="icon-btn" data-cart aria-label="السلة" data-i18n-aria="cart"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="count" id="cartCount">0</span></button>
     </div>
   </div>
@@ -528,6 +581,11 @@ th{font-size:.84rem;color:var(--muted);font-weight:700;background:var(--paper)}
               <option value="new" data-i18n="sort_new">الأحدث</option>
             </select>
           </label>
+        </div>
+        <div class="views" id="views" role="group" aria-label="اختار العرض">
+          <button type="button" data-view="all" aria-pressed="true"><span data-i18n="v_all">الكل</span></button>
+          <button type="button" data-view="offers" aria-pressed="false" hidden><span data-i18n="v_offers">العروض</span> <span class="cnt" id="cntOffers"></span></button>
+          <button type="button" data-view="best" aria-pressed="false" hidden><span data-i18n="v_best">الأكثر مبيعًا</span> <span class="cnt" id="cntBest"></span></button>
         </div>
         <div class="grid" id="grid"></div>
         <p class="empty" id="empty" hidden data-i18n="empty">ما فيش عطر بالفلترة دي. جرّب تغيّر الاختيارات.</p>
@@ -660,6 +718,18 @@ th{font-size:.84rem;color:var(--muted);font-weight:700;background:var(--paper)}
   </div>
 </div>
 
+<div class="modal thanks" id="thanks" role="dialog" aria-modal="true" aria-labelledby="thanksTitle" aria-hidden="true">
+  <div class="thanks-card">
+    <div class="thanks-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><path d="M20 33l8 8 16-17"/></svg></div>
+    <h2 id="thanksTitle">شكراً لطلبك من Masoued Perfume</h2>
+    <p class="thanks-en">Thank you for your order from Masoued Perfume</p>
+    <p class="thanks-no" id="thanksNo"></p>
+    <div class="thanks-acts">
+      <button class="btn btn-line" id="thanksSound" data-sound aria-pressed="false"></button>
+      <button class="btn btn-brown" id="thanksClose" data-close data-i18n="thanks_ok">تمام</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <nav class="mbar" aria-label="تنقل سريع">
@@ -739,15 +809,8 @@ th{font-size:.84rem;color:var(--muted);font-weight:700;background:var(--paper)}
           <p class="err" id="pErr" role="alert"></p>
         </div>
         <div class="bar"><button class="small-btn" id="pReset" data-i18n="p_reset">رجوع للمنتجات الأصلية</button></div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr>
-              <th data-i18n="p_name">المنتج</th><th data-i18n="p_gender">الفئة</th><th data-i18n="p_fam">العائلة</th>
-              <th data-i18n="p_p50">سعر 50 مل</th><th data-i18n="p_p100">سعر 100 مل</th><th><span class="sr" data-i18n="p_del">حذف</span></th>
-            </tr></thead>
-            <tbody id="prodRows"></tbody>
-          </table>
-        </div>
+        <p class="adm-note" data-i18n="best_note">الأكثر مبيعًا = منتج اشتراه عميلين مختلفين أو أكتر (الطلبات الملغية مش محسوبة). ممكن تثبّت أي منتج يدوي.</p>
+        <div class="plist" id="prodList"></div>
       </div>
     </section>
   </div>
@@ -788,6 +851,9 @@ const T = {
     sort_featured:'الأنسب', sort_best:'الأكثر مبيعًا', sort_low:'السعر: من الأقل', sort_high:'السعر: من الأعلى', sort_az:'الاسم: أ-ي', sort_za:'الاسم: ي-أ', sort_new:'الأحدث',
     empty:'ما فيش عطر بالفلترة دي. جرّب تغيّر الاختيارات.',
     new:'جديد', sale:'خصم', quick:'عرض سريع', add:'أضف للسلة', from:'من',
+    v_all:'الكل', v_offers:'العروض', v_best:'الأكثر مبيعًا', best_note:'الأكثر مبيعًا = منتج اشتراه عميلين مختلفين أو أكتر (الطلبات الملغية مش محسوبة). ممكن تثبّت أي منتج يدوي.',
+    offer:'العرض', offer_on:'فيه عرض دلوقتي', offer_after:'السعر بعد الخصم (50 مل)', offer_pct:'نسبة الخصم', offer_bad:'السعر بعد الخصم لازم يكون أكبر من صفر وأقل من السعر الأصلي',
+    p_before50:'سعر 50 مل قبل الخصم', p_buyers:'عميل اشتراه', p_bestTag:'في الأكثر مبيعًا', pin_best:'ثبّته في الأكثر مبيعًا', p_name_saved:'الاسم اتحفظ',
     size:'الحجم', subtotal:'الإجمالي الفرعي', checkout:'إتمام الطلب', remove:'حذف',
     cart_empty:'السلة فاضية لسه. اختار عطرك الأول.',
     ship_left:'باقي {x} للشحن المجاني', ship_free:'الشحن مجاني على طلبك',
@@ -805,6 +871,7 @@ const T = {
     co_title:'بيانات الطلب', co_note:'الطلب بيتسجل على المتصفح ده بس (عرض تجريبي). الشحن بيتأكد معاك بعد الطلب.',
     co_name:'الاسم', co_phone:'رقم الهاتف', co_addr:'العنوان بالتفصيل', co_notes:'ملاحظات (اختياري)',
     co_send:'تأكيد الطلب', co_back:'رجوع', co_bad:'اكتب الاسم ورقم هاتف صحيح والعنوان', co_done:'تم تسجيل طلبك. رقمه',
+    sound_mute:'كتم صوت الترحيب', sound_unmute:'تشغيل صوت الترحيب', sound_mute_btn:'كتم الصوت', sound_unmute_btn:'تشغيل الصوت', thanks_no:'رقم الطلب', thanks_ok:'تمام',
     adm_title:'لوحة الإدارة', adm_back:'رجوع للمتجر', adm_logout:'خروج',
     adm_demo:'<b>عرض تجريبي.</b> الطلبات بتتسجل على المتصفح ده بس، ومتظهرش على أي جهاز تاني. عشان الطلبات توصل من كل الأجهزة لازم قاعدة بيانات زي Firebase أو Supabase.',
     adm_pin_t:'ادخل الرقم السري', adm_pin_hint:'الرقم السري التجريبي: 1234', adm_pin_ph:'الرقم السري', adm_pin_btn:'دخول', adm_pin_bad:'الرقم السري غلط',
@@ -843,6 +910,9 @@ const T = {
     sort_featured:'Featured', sort_best:'Best selling', sort_low:'Price: low to high', sort_high:'Price: high to low', sort_az:'Name A–Z', sort_za:'Name Z–A', sort_new:'Newest',
     empty:'No fragrances match. Try other filters.',
     new:'New', sale:'Sale', quick:'Quick view', add:'Add to cart', from:'From',
+    v_all:'All', v_offers:'Offers', v_best:'Best sellers', best_note:'Best sellers = a product bought by two or more different customers (cancelled orders are not counted). You can also pin any product by hand.',
+    offer:'Offer', offer_on:'Offer is on', offer_after:'Price after discount (50 ml)', offer_pct:'Discount', offer_bad:'The price after discount must be above zero and below the original price',
+    p_before50:'50 ml price (before discount)', p_buyers:'customers bought it', p_bestTag:'Best seller', pin_best:'Pin as best seller', p_name_saved:'Name saved',
     size:'Size', subtotal:'Subtotal', checkout:'Checkout', remove:'Remove',
     cart_empty:'Your cart is empty. Pick your first scent.',
     ship_left:'EGP {x} more for free shipping', ship_free:'Your order ships free',
@@ -860,6 +930,7 @@ const T = {
     co_title:'Your details', co_note:'This order is saved in this browser only (demo). We confirm shipping with you after the order.',
     co_name:'Name', co_phone:'Phone number', co_addr:'Full address', co_notes:'Notes (optional)',
     co_send:'Place order', co_back:'Back', co_bad:'Enter a name, a valid phone number and an address', co_done:'Your order is in. Order number',
+    sound_mute:'Mute thank-you sound', sound_unmute:'Turn on thank-you sound', sound_mute_btn:'Mute sound', sound_unmute_btn:'Turn sound on', thanks_no:'Order number', thanks_ok:'Done',
     adm_title:'Admin', adm_back:'Back to shop', adm_logout:'Log out',
     adm_demo:'<b>Demo.</b> Orders are saved in this browser only and will not show on any other device. Real orders across devices need a database such as Firebase or Supabase.',
     adm_pin_t:'Enter the PIN', adm_pin_hint:'Demo PIN: 1234', adm_pin_ph:'PIN', adm_pin_btn:'Enter', adm_pin_bad:'Wrong PIN',
@@ -926,16 +997,60 @@ function reindex(){
   PRODUCTS.forEach((p,i) => { p.idx = i; });
   BY = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
 }
+/* One product in the current shape. Older saved products had a struck-through `old` price: that price becomes
+   the product's own (before-discount) price and today's price becomes the offer. */
+function normalize(p){
+  if(p.old && !p.offer){
+    const before = p.old, after = p.p[0];
+    p.p = [before, Math.round(p.p[1] * before / after)];
+    p.offer = { on:true, after:after };
+  }
+  delete p.old;
+  p.pin = !!p.pin;
+  return p;
+}
+function cloneDefaults(){ return DEFAULT_PRODUCTS.map(p => normalize(JSON.parse(JSON.stringify(p)))); }
 function loadProducts(){
   const saved = readJSON('mp_products', null);
-  PRODUCTS = Array.isArray(saved) ? saved : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+  PRODUCTS = Array.isArray(saved) ? saved.map(normalize) : cloneDefaults();
   reindex();
 }
+
+/* Offers: the product's own price is the "before" price; offer.after is the discounted 50 ml price.
+   The 100 ml price gets the same rate. */
+function offerOn(p){ return !!(p.offer && p.offer.on && p.offer.after > 0 && p.offer.after < p.p[0]); }
+function offerPct(p){ return offerOn(p) ? Math.round((1 - p.offer.after / p.p[0]) * 100) : 0; }
+
+/* Customers per product, from saved orders. A customer is a phone number (digits only, country code and
+   leading zero removed). Cancelled orders do not count. BUYERS[productId] = number of different customers. */
+function phoneKey(s){
+  let d = String(s || '').replace(/\D/g, '');
+  if(d.startsWith('00')) d = d.slice(2);
+  if(d.length === 12 && d.startsWith('20')) d = d.slice(2);
+  else if(d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  return d;
+}
+let BUYERS = {};
+function refreshBuyers(){
+  const seen = {};
+  ORDERS.forEach(o => {
+    if(o.status === 'cancelled') return;
+    const k = phoneKey(o.phone);
+    if(!k) return;
+    (o.items || []).forEach(i => { (seen[i.id] = seen[i.id] || new Set()).add(k); });
+  });
+  BUYERS = {};
+  Object.keys(seen).forEach(id => { BUYERS[id] = seen[id].size; });
+}
+/* Best seller: pinned by hand, or bought by two or more different customers. */
+function isBest(p){ return !!p.pin || (BUYERS[p.id] || 0) >= 2; }
+function bestRank(p){ return (p.pin ? 100000 : 0) + (BUYERS[p.id] || 0); }
+function viewCounts(){ return { offers: PRODUCTS.filter(offerOn).length, best: PRODUCTS.filter(isBest).length }; }
 function saveProducts(){ writeJSON('mp_products', PRODUCTS); reindex(); }
 function loadOrders(){ const o = readJSON('mp_orders', []); ORDERS = Array.isArray(o) ? o : []; }
 function saveOrders(){ writeJSON('mp_orders', ORDERS); }
 
-const S = { lang:'ar', gender:'all', fams:new Set(), max:2400, q:'', sort:'featured', page:1, cart:[], qv:null, qvSize:50, qvQty:1 };
+const S = { lang:'ar', gender:'all', fams:new Set(), max:2400, q:'', sort:'featured', view:'all', page:1, cart:[], qv:null, qvSize:50, qvQty:1 };
 const A = { authed:false, tab:'orders', q:'', status:'all' };
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -945,7 +1060,9 @@ const nm = p => S.lang === 'ar' ? p.ar : p.en;
 const notes = p => S.lang === 'ar' ? p.n[0] : p.n[1];
 const cur = () => t('cur');
 const fmt = n => Math.round(n).toLocaleString('en-US');
-const priceOf = (p, size) => size === 100 ? p.p[1] : p.p[0];
+const regPrice = (p, size) => size === 100 ? p.p[1] : p.p[0];
+/* The price a customer pays: the regular price, or the offer price when an offer is on. */
+const priceOf = (p, size) => offerOn(p) ? Math.round(regPrice(p, size) * p.offer.after / p.p[0]) : regPrice(p, size);
 const famName = f => T[S.lang].fam_name[f] || f;
 const genName = g => T[S.lang].gen_name[g] || g;
 const statusLabel = s => T[S.lang].st[s] || s;
@@ -980,13 +1097,14 @@ function list(){
   const a = PRODUCTS.filter(p =>
     (S.gender === 'all' || p.g === S.gender) &&
     (!S.fams.size || S.fams.has(p.fam)) &&
-    (S.max >= 2400 || p.p[0] <= S.max) &&
+    (S.max >= 2400 || priceOf(p, 50) <= S.max) &&
+    (S.view === 'all' || (S.view === 'offers' ? offerOn(p) : isBest(p))) &&
     (!q || (p.ar + ' ' + p.en).toLowerCase().includes(q)));
   const k = {
     featured:(x,y)=>x.idx-y.idx,
-    best:(x,y)=>(y.sold||0)-(x.sold||0),
-    low:(x,y)=>x.p[0]-y.p[0],
-    high:(x,y)=>y.p[0]-x.p[0],
+    best:(x,y)=>(bestRank(y)-bestRank(x)) || ((y.sold||0)-(x.sold||0)),
+    low:(x,y)=>priceOf(x,50)-priceOf(y,50),
+    high:(x,y)=>priceOf(y,50)-priceOf(x,50),
     az:(x,y)=>x.en.localeCompare(y.en),
     za:(x,y)=>y.en.localeCompare(x.en),
     new:(x,y)=>((y.isNew?1:0)-(x.isNew?1:0)) || (y.idx-x.idx)
@@ -995,11 +1113,12 @@ function list(){
 }
 
 function card(p, i){
-  const sale = p.old ? `<s>${fmt(p.old)}</s>` : '';
+  const off = offerOn(p);
+  const was = off ? `<s>${fmt(p.p[0])}</s> ` : '';
   return `<article class="card" style="--d:${Math.min(i,8)*70}ms">
   <button class="media" data-qv="${p.id}" aria-label="${t('quick')}: ${esc(nm(p))}">
     ${p.isNew ? `<span class="badge">${t('new')}</span>` : ''}
-    ${p.old ? `<span class="badge b2">${t('sale')}</span>` : ''}
+    ${off ? `<span class="badge b2">${t('sale')} -${offerPct(p)}%</span>` : ''}
     <span class="bwrap">${bottle(p)}</span>
     <span class="qv-pill">${t('quick')}</span>
   </button>
@@ -1007,7 +1126,7 @@ function card(p, i){
     <p class="meta">${genName(p.g)} · ${famName(p.fam)}</p>
     <h3 class="cname">${esc(nm(p))}</h3>
     <div class="cfoot">
-      <p class="price"><small>${t('from')}</small> ${fmt(p.p[0])} <small>${cur()}</small> ${sale}</p>
+      <p class="price"><small>${t('from')}</small> ${was}${fmt(priceOf(p, 50))} <small>${cur()}</small></p>
       <button class="add" data-add="${p.id}">${t('add')}</button>
     </div>
   </div>
@@ -1025,7 +1144,26 @@ function pagerHTML(pages){
   return h;
 }
 
+function renderViews(){
+  refreshBuyers();
+  const vc = viewCounts();
+  if((S.view === 'offers' && !vc.offers) || (S.view === 'best' && !vc.best)) S.view = 'all';
+  $$('#views [data-view]').forEach(b => {
+    const v = b.dataset.view;
+    b.setAttribute('aria-pressed', String(S.view === v));
+    b.hidden = v !== 'all' && !vc[v];
+  });
+  $('#cntOffers').textContent = vc.offers;
+  $('#cntBest').textContent = vc.best;
+}
+function setView(v){
+  S.view = v;
+  if(v === 'best'){ S.sort = 'best'; $('#sort').value = 'best'; }
+  S.page = 1;
+  swapTo(render);
+}
 function render(){
+  renderViews();
   const a = list();
   const pages = Math.max(1, Math.ceil(a.length / PER));
   if(S.page > pages) S.page = pages;
@@ -1093,7 +1231,8 @@ function renderQV(){
   $('#qvMeta').textContent = `${genName(p.g)} · ${famName(p.fam)}`;
   $('#qvName').textContent = nm(p);
   $('#qvNotes').textContent = notes(p);
-  $('#qvPrice').innerHTML = `${fmt(priceOf(p, S.qvSize) * S.qvQty)} <small>${cur()}</small>`;
+  const was = offerOn(p) ? `<s>${fmt(regPrice(p, S.qvSize) * S.qvQty)}</s> ` : '';
+  $('#qvPrice').innerHTML = `${was}${fmt(priceOf(p, S.qvSize) * S.qvQty)} <small>${cur()}</small>`;
   $('#qvSizes').innerHTML = [50,100].map(s =>
     `<button class="size-btn" role="radio" aria-checked="${s===S.qvSize}" data-qvsize="${s}">${s} ${t('ml')}</button>`).join('');
   $('#qvQty').textContent = S.qvQty;
@@ -1175,6 +1314,7 @@ function openDrawer(on){
 function closeCart(){ openDrawer(false); }
 function closeAll(){
   ['#qv','#co','#orderModal'].forEach(s => { const m = $(s); if(m && m.classList.contains('open')) closeModal(s); });
+  if($('#thanks').classList.contains('open')) closeThanks();
   if($('#cart').classList.contains('open')) closeCart();
 }
 
@@ -1209,9 +1349,96 @@ function placeOrder(){
   saveOrders();
   S.cart = [];
   updateCart(false);
+  render();
   $('#coName').value = ''; $('#coPhone').value = ''; $('#coAddr').value = ''; $('#coNotes').value = '';
   closeModal('#co');
-  toast(t('co_done') + ' ' + order.id);
+  thanks(order);
+}
+
+/* Thank-you sound and overlay after an order. The chime is made with Web Audio (no audio files). The audio
+   context is made inside the "confirm order" tap, which is a user gesture, so the browser lets it play. */
+const SOUND = { on: true, ctx: null };
+let thanksTimer = null;
+function audioCtx(){
+  if(SOUND.ctx) return SOUND.ctx;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return null;
+  try{ SOUND.ctx = new AC(); }catch(e){ SOUND.ctx = null; }
+  return SOUND.ctx;
+}
+/* One soft bell note: a sine with a quiet octave overtone, a quick swell and a long fade. */
+function bellNote(ctx, freq, at, peak){
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator();
+  const o2g = ctx.createGain(), g = ctx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(freq, at);
+  o2.type = 'sine'; o2.frequency.setValueAtTime(freq * 2, at);
+  o2g.gain.setValueAtTime(0.18, at);
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(peak, at + 0.025);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + 0.75);
+  o.connect(g); o2.connect(o2g); o2g.connect(g); g.connect(ctx.destination);
+  o.start(at); o2.start(at); o.stop(at + 0.8); o2.stop(at + 0.8);
+}
+/* Three rising notes (C5, E5, G5), about a second long. */
+function chime(){
+  if(!SOUND.on) return;
+  const ctx = audioCtx();
+  if(!ctx) return;
+  try{
+    if(ctx.state === 'suspended') ctx.resume();
+    const t0 = ctx.currentTime + 0.02;
+    bellNote(ctx, 523.25, t0, 0.2);
+    bellNote(ctx, 659.25, t0 + 0.14, 0.2);
+    bellNote(ctx, 783.99, t0 + 0.28, 0.24);
+  }catch(e){ /* no sound on this device: stay quiet */ }
+}
+/* Spoken thank-you: only when the device has an Arabic voice. Otherwise nothing is said and nothing is shown. */
+function arabicVoice(){
+  try{
+    const synth = window.speechSynthesis;
+    if(!synth || !window.SpeechSynthesisUtterance) return null;
+    return synth.getVoices().find(v => /^ar\b/i.test(v.lang)) || null;
+  }catch(e){ return null; }
+}
+function speakThanks(){
+  try{
+    if(!SOUND.on) return;
+    const voice = arabicVoice();
+    if(!voice) return;
+    const u = new SpeechSynthesisUtterance('شكراً لطلبك من ماسوود بيرفيوم');
+    u.voice = voice; u.lang = voice.lang; u.rate = 0.95; u.volume = 0.9;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }catch(e){ /* fail silently */ }
+}
+function thanks(order){
+  $('#thanksNo').textContent = order ? t('thanks_no') + ': ' + order.id : '';
+  renderSound();
+  openModal('#thanks');
+  clearTimeout(thanksTimer);
+  thanksTimer = setTimeout(closeThanks, 9000);
+  chime();
+  setTimeout(() => { if($('#thanks').classList.contains('open')) speakThanks(); }, 900);
+  setTimeout(() => { const b = $('#thanksClose'); if(b && $('#thanks').classList.contains('open')) b.focus({preventScroll:true}); }, 350);
+}
+function closeThanks(){
+  clearTimeout(thanksTimer);
+  closeModal('#thanks');
+}
+/* Mute: one switch for the chime and the spoken line. The header button and the overlay button share it. */
+function toggleSound(){
+  SOUND.on = !SOUND.on;
+  if(!SOUND.on){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+  renderSound();
+}
+function renderSound(){
+  const on = SOUND.on;
+  $$('[data-sound]').forEach(b => {
+    b.setAttribute('aria-pressed', String(!on));
+    b.classList.toggle('muted', !on);
+    if(b.id === 'thanksSound') b.textContent = on ? t('sound_mute_btn') : t('sound_unmute_btn');
+    else b.setAttribute('aria-label', on ? t('sound_mute') : t('sound_unmute'));
+  });
 }
 
 let toastTimer = null;
@@ -1238,7 +1465,7 @@ function goPage(n){
   $('#shop').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
 }
 function clearFilters(){
-  S.gender = 'all'; S.fams = new Set(); S.max = 2400; S.q = ''; S.sort = 'featured'; S.page = 1;
+  S.gender = 'all'; S.fams = new Set(); S.max = 2400; S.q = ''; S.sort = 'featured'; S.view = 'all'; S.page = 1;
   document.querySelector('input[name="gender"][value="all"]').checked = true;
   $$('input[name="fam"]').forEach(i => i.checked = false);
   $('#maxPrice').value = 2400;
@@ -1274,6 +1501,7 @@ function renderAdmin(){
   renderProducts();
 }
 function renderStats(){
+  refreshBuyers();
   const today = new Date().toDateString();
   const live = ORDERS.filter(o => o.status !== 'cancelled');
   $('#stAll').textContent = ORDERS.length;
@@ -1320,15 +1548,39 @@ function openDetail(id){
     <div class="acts"><button class="btn btn-line" data-close>${t('o_close')}</button></div>`;
   openModal('#orderModal');
 }
+/* Admin product list: one card per product, so it works on a phone. */
 function renderProducts(){
-  $('#prodRows').innerHTML = PRODUCTS.map(p => `<tr>
-    <td>${esc(p.ar)}<br><span class="small">${esc(p.en)}</span></td>
-    <td>${genName(p.g)}</td>
-    <td>${famName(p.fam)}</td>
-    <td><input class="pin-in" type="number" min="1" inputmode="numeric" data-pprice="${p.id}" data-idx="0" value="${p.p[0]}" aria-label="${t('p_p50')}: ${esc(p.en)}"></td>
-    <td><input class="pin-in" type="number" min="1" inputmode="numeric" data-pprice="${p.id}" data-idx="1" value="${p.p[1]}" aria-label="${t('p_p100')}: ${esc(p.en)}"></td>
-    <td><button class="small-btn danger" data-pdel="${p.id}" data-armed="0">${t('p_del')}</button></td>
-  </tr>`).join('');
+  refreshBuyers();
+  $('#prodList').innerHTML = PRODUCTS.map(p => {
+    const on = offerOn(p), n = BUYERS[p.id] || 0;
+    const after = p.offer && p.offer.after ? p.offer.after : '';
+    const bad = p.offer && p.offer.on && !on;
+    return `<article class="pcard">
+  <div class="pcard-head">
+    <div><h3>${esc(p.ar)}</h3><p class="small">${esc(p.en)} · ${genName(p.g)} · ${famName(p.fam)}</p>${isBest(p) ? `<p class="small"><span class="tag-best">${t('p_bestTag')}</span></p>` : ''}</div>
+    <div class="buyers"><b>${n}</b><span>${t('p_buyers')}</span></div>
+  </div>
+  <div class="pcard-grid">
+    <label class="field"><span>${t('p_name_ar')}</span><input type="text" data-pname="${p.id}" data-key="ar" value="${esc(p.ar)}"></label>
+    <label class="field"><span>${t('p_name_en')}</span><input type="text" data-pname="${p.id}" data-key="en" value="${esc(p.en)}"></label>
+    <label class="field"><span>${t('p_before50')}</span><input type="number" min="1" inputmode="numeric" data-pprice="${p.id}" data-idx="0" value="${p.p[0]}"></label>
+    <label class="field"><span>${t('p_p100')}</span><input type="number" min="1" inputmode="numeric" data-pprice="${p.id}" data-idx="1" value="${p.p[1]}"></label>
+  </div>
+  <fieldset class="offer-box">
+    <legend>${t('offer')}</legend>
+    <label class="tog"><input type="checkbox" data-poffer="${p.id}" ${on ? 'checked' : ''}><span>${t('offer_on')}</span></label>
+    <div class="pcard-grid">
+      <label class="field"><span>${t('offer_after')}</span><input type="number" min="1" inputmode="numeric" data-poffer-after="${p.id}" value="${after}"></label>
+      <p class="pct-out"><span>${t('offer_pct')}</span><b>${on ? offerPct(p) + '%' : '—'}</b></p>
+    </div>
+    ${bad ? `<p class="err" role="alert">${t('offer_bad')}</p>` : ''}
+  </fieldset>
+  <div class="acts">
+    <label class="tog"><input type="checkbox" data-ppin="${p.id}" ${p.pin ? 'checked' : ''}><span>${t('pin_best')}</span></label>
+    <button class="small-btn danger" data-pdel="${p.id}" data-armed="0">${t('p_del')}</button>
+  </div>
+</article>`;
+  }).join('');
 }
 function tryPin(){
   if($('#pin').value.trim() === ADMIN_PIN){
@@ -1402,6 +1654,7 @@ function setLang(l){
   render();
   renderCart();
   priceLabels();
+  renderSound();
   if($('#qv').classList.contains('open')) renderQV();
   if(!$('#admin').hidden) renderAdmin();
 }
@@ -1412,6 +1665,7 @@ document.addEventListener('click', e => {
   if(!el) return;
   if(el.hasAttribute('data-lang-toggle')){ setLang(S.lang === 'ar' ? 'en' : 'ar'); return; }
   if(el.hasAttribute('data-close')){ closeAll(); return; }
+  if(el.hasAttribute('data-sound')){ toggleSound(); return; }
   if(el.dataset.qv){ openQV(el.dataset.qv); return; }
   if(el.dataset.add){ addCart(el.dataset.add, 50, 1); return; }
   if(el.hasAttribute('data-cart')){ openCart(); return; }
@@ -1422,7 +1676,8 @@ document.addEventListener('click', e => {
   if(el.dataset.qvsize){ S.qvSize = +el.dataset.qvsize; renderQV(); return; }
   if(el.dataset.cq){ changeLine(el.dataset.id, +el.dataset.size, +el.dataset.cq); return; }
   if(el.dataset.remove){ removeLine(el.dataset.id, +el.dataset.size); return; }
-  if(el.hasAttribute('data-best')){ S.sort = 'best'; $('#sort').value = 'best'; S.page = 1; swapTo(render); $('#shop').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); return; }
+  if(el.dataset.view){ setView(el.dataset.view); return; }
+  if(el.hasAttribute('data-best')){ setView('best'); $('#shop').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); return; }
   if(el.id === 'openSearch' || el.id === 'mSearch'){ $('#shop').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); setTimeout(() => $('#q').focus({preventScroll:true}), reduce ? 0 : 500); return; }
   if(el.id === 'qvAdd'){ addCart(S.qv, S.qvSize, S.qvQty); closeQV(); return; }
   if(el.id === 'filterToggle'){
@@ -1452,7 +1707,7 @@ document.addEventListener('click', e => {
   }
   if(el.id === 'pAdd'){ addProduct(); return; }
   if(el.id === 'pReset'){
-    PRODUCTS = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+    PRODUCTS = cloneDefaults();
     saveProducts();
     afterProductChange(t('p_resetdone'));
     return;
@@ -1492,11 +1747,54 @@ document.addEventListener('change', e => {
     if(v > 0){
       p.p[idx] = v;
       saveProducts();
-      render(); renderCart();
-      toast(t('p_saved'));
+      afterProductChange(t('p_saved'));
     } else {
       el.value = p.p[idx];
     }
+    return;
+  }
+  if(el.dataset && el.dataset.pname){
+    const p = BY[el.dataset.pname];
+    const v = el.value.trim();
+    if(!p) return;
+    if(v){
+      p[el.dataset.key] = v;
+      saveProducts();
+      afterProductChange(t('p_name_saved'));
+    } else {
+      el.value = p[el.dataset.key];
+    }
+    return;
+  }
+  if(el.dataset && el.dataset.poffer){
+    const p = BY[el.dataset.poffer];
+    if(!p) return;
+    const after = p.offer && p.offer.after > 0 && p.offer.after < p.p[0] ? p.offer.after : Math.round(p.p[0] * 0.9);
+    p.offer = { on: el.checked, after: after };
+    saveProducts();
+    afterProductChange(t('p_saved'));
+    return;
+  }
+  if(el.dataset && el.dataset.pofferAfter){
+    const p = BY[el.dataset.pofferAfter];
+    if(!p) return;
+    const v = Math.round(+el.value);
+    if(v > 0 && v < p.p[0]){
+      p.offer = Object.assign({ on: false }, p.offer, { after: v });
+      saveProducts();
+      afterProductChange(t('p_saved'));
+    } else {
+      el.value = p.offer && p.offer.after ? p.offer.after : '';
+      toast(t('offer_bad'));
+    }
+    return;
+  }
+  if(el.dataset && el.dataset.ppin){
+    const p = BY[el.dataset.ppin];
+    if(!p) return;
+    p.pin = el.checked;
+    saveProducts();
+    afterProductChange(t('p_saved'));
     return;
   }
   if(el.id === 'ofilter'){ A.status = el.value; renderOrders(); return; }
@@ -1565,6 +1863,7 @@ function init(){
   loadProducts();
   loadOrders();
   setLang('ar');
+  try{ if(window.speechSynthesis) window.speechSynthesis.getVoices(); }catch(e){}
   bindBottles();
   heroFx();
   revealInit();
