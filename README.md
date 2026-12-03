@@ -37,4 +37,4 @@ Real cross-device orders need a backend. The next step is Firebase or Supabase:
 
 - Change the design or content in `src.html`.
 - Rebuild `index.html` by replacing `__LOGO__` with `data:image/webp;base64,` followed by the base64 of `logo.webp`.
-- The Google Fonts link (Cairo and Playfair Display) must stay in the head of the built page.
+- The Google Fonts link (Cairo for Arabic and text, Playfair Display for English headings) must stay in the head of the built page.
