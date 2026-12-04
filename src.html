@@ -18,6 +18,7 @@
 :root{
   --cream:#fdfcf7; --paper:#f6efe2; --brown:#7a2208; --brown-deep:#2c0f07; --ink:#2a1a14; --muted:#7d6a5e;
   --line:#e6dac6; --gold:#c9a14a; --gold-soft:#e3c27a; --night:#140804; --ok:#2f6b3f; --bad:#9b2c1f;
+  --card:#fffdf7;
   /* Frosted glass for the header and the phone bottom bar. Each bar picks its glass by what lies under it:
      over light sections a warm cream glass (70%); over a dark section (data-tone="dark") a dark brand-brown glass with a thin gold edge. */
   --glass:rgba(252,247,236,.7); --glass-edge:rgba(227,194,122,.5); --glass-hi:rgba(255,255,255,.55);
@@ -36,6 +37,8 @@ html[dir="rtl"]{--hide:-100%}
 html[lang="en"]{--font-display:var(--font-en)}
 *{box-sizing:border-box}
 html{font-size:clamp(16px,calc(13px + .3vw),19px);scroll-behavior:smooth}
+/* Sections stop short of the sticky header when reached by a link */
+[id]{scroll-margin-top:84px}
 body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font-text);line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 [hidden]{display:none!important}
 img{max-width:100%;display:block}
@@ -75,7 +78,7 @@ html[lang="en"] h1,html[lang="en"] h2,html[lang="en"] h3{font-weight:700}
 .icon-btn{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--brown-deep)}
 .icon-btn:hover{background:var(--paper)}
 .icon-btn svg,.mbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.lang{height:38px;padding:0 14px;border:1px solid var(--line);border-radius:999px;font-weight:700;font-size:.85rem;color:var(--brown-deep);background:#fff}
+.lang{height:38px;padding:0 14px;border:1px solid var(--line);border-radius:999px;font-weight:700;font-size:.85rem;color:var(--brown-deep);background:var(--card)}
 .count{position:absolute;top:2px;inset-inline-end:0;min-width:20px;height:20px;border-radius:10px;background:var(--brown);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px;font-variant-numeric:tabular-nums}
 .count.bump{animation:bump .5s var(--ease)}
 @keyframes bump{40%{transform:scale(1.35)}}
@@ -118,7 +121,7 @@ html[lang="en"] .hero-title{font-weight:700;font-size:clamp(2.6rem,6.6vw,5.4rem)
 .btn-ghost:hover{background:rgba(227,194,122,.12)}
 .btn-brown{background:var(--brown);color:#fff}
 .btn-brown:hover{background:var(--brown-deep)}
-.btn-line{border:1px solid var(--line);color:var(--brown-deep);background:#fff}
+.btn-line{border:1px solid var(--line);color:var(--brown-deep);background:var(--card)}
 .btn-wide{width:100%}
 
 .reel-wrap{position:relative;z-index:1;margin-top:56px;padding-bottom:clamp(22px,4.5vw,40px)}
@@ -229,7 +232,7 @@ legend,.f-label{font-weight:700;font-size:.9rem;color:var(--brown-deep);padding:
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{position:relative}
 .chip input{position:absolute;opacity:0;pointer-events:none}
-.chip span{display:inline-block;padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:.88rem;background:#fff;cursor:pointer;transition:all .25s}
+.chip span{display:inline-block;padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:.88rem;background:var(--card);cursor:pointer;transition:all .25s}
 .chip input:checked+span{background:var(--brown-deep);color:#f6ead2;border-color:var(--brown-deep)}
 .chip input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
 .range{width:100%;accent-color:var(--brown)}
@@ -237,13 +240,13 @@ legend,.f-label{font-weight:700;font-size:.9rem;color:var(--brown-deep);padding:
 .link{font-size:.88rem;color:var(--brown);text-decoration:underline;text-underline-offset:3px;font-weight:600;min-height:44px}
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:24px}
 .search{flex:1 1 220px;position:relative;min-width:0}
-.search input,.sort select{height:46px;border:1px solid var(--line);border-radius:999px;padding:0 18px;background:#fff;font:inherit;color:var(--ink);width:100%}
+.search input,.sort select{height:46px;border:1px solid var(--line);border-radius:999px;padding:0 18px;background:var(--card);font:inherit;color:var(--ink);width:100%}
 .sort{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted)}
 .sort select{width:auto;padding:0 14px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;transition:opacity .26s,transform .26s}
 @media(min-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}}
 .grid.out{opacity:0;transform:translateY(8px)}
-.card{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;min-width:0;animation:cardIn .8s var(--ease) both;animation-delay:var(--d,0ms)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;min-width:0;animation:cardIn .8s var(--ease) both;animation-delay:var(--d,0ms)}
 @keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .media{position:relative;display:block;width:100%;aspect-ratio:4/5;background:radial-gradient(circle at 50% 40%,#fff 0%,var(--paper) 80%)}
 .bwrap{position:absolute;inset:0;display:grid;place-items:center;padding:12% 0 14%;transition:transform .8s var(--ease)}
@@ -320,7 +323,7 @@ legend,.f-label{font-weight:700;font-size:.9rem;color:var(--brown-deep);padding:
 }
 .empty{text-align:center;color:var(--muted);padding:40px 0}
 .pager{display:flex;gap:8px;justify-content:center;margin-top:34px;flex-wrap:wrap}
-.pg{min-width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-weight:700}
+.pg{min-width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-weight:700}
 .pg.on{background:var(--brown-deep);color:#f6ead2;border-color:var(--brown-deep)}
 .pg:disabled{opacity:.4;cursor:default}
 
@@ -404,7 +407,7 @@ legend,.f-label{font-weight:700;font-size:.9rem;color:var(--brown-deep);padding:
 .x{width:44px;height:44px;border-radius:50%;font-size:1.6rem;line-height:1;color:var(--brown-deep)}
 .x:hover{background:var(--paper)}
 .drawer-body{flex:1;overflow-y:auto;padding:8px 24px}
-.drawer-foot{padding:18px 24px 24px;border-top:1px solid var(--line);background:#fff}
+.drawer-foot{padding:18px 24px 24px;border-top:1px solid var(--line);background:var(--card)}
 .sum{display:flex;justify-content:space-between;font-size:1.05rem;margin-bottom:4px}
 .sum b{font-variant-numeric:tabular-nums}
 .ship{font-size:.88rem;color:var(--muted);margin:0 0 14px;min-height:1.5em}
@@ -415,7 +418,7 @@ legend,.f-label{font-weight:700;font-size:.9rem;color:var(--brown-deep);padding:
 .cline h3{font-size:1.05rem;color:var(--brown-deep);margin:0 0 2px}
 .csize{margin:0;font-size:.85rem;color:var(--muted)}
 .cctl{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
-.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:#fff;height:40px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card);height:40px}
 .qty button{width:40px;height:40px;font-size:1.1rem;font-weight:700;color:var(--brown-deep)}
 .qty span{min-width:28px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .rm{font-size:.85rem;color:var(--muted);text-decoration:underline;min-height:40px}
@@ -437,14 +440,14 @@ legend,.f-label{font-weight:700;font-size:.9rem;color:var(--brown-deep);padding:
 .qv-price{font-size:1.5rem;font-weight:800;margin:0;color:var(--brown-deep);font-variant-numeric:tabular-nums}
 .qv-price small{font-size:.8rem;color:var(--muted)}
 .sizes{display:flex;gap:10px;flex-wrap:wrap}
-.size-btn{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:#fff;font-weight:700}
+.size-btn{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-weight:700}
 .size-btn[aria-checked="true"]{background:var(--brown-deep);color:#f6ead2;border-color:var(--brown-deep)}
 .qv-buy{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .qv-buy .btn{flex:1}
 .co-body{padding:34px 28px 28px;display:grid;gap:14px}
 .co-body h2{font-size:1.6rem;color:var(--brown-deep)}
 .field{display:grid;gap:6px;font-size:.9rem;font-weight:700;color:var(--brown-deep)}
-.field input,.field textarea,.field select{font:inherit;font-weight:400;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 14px;background:#fff;width:100%;min-width:0}
+.field input,.field textarea,.field select{font:inherit;font-weight:400;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 14px;background:var(--card);width:100%;min-width:0}
 .field textarea{min-height:88px;resize:vertical}
 .toast{position:fixed;bottom:24px;inset-inline:0;margin-inline:auto;width:max-content;max-width:calc(100% - 32px);background:var(--brown-deep);color:#f6ead2;padding:12px 20px;border-radius:999px;font-size:.92rem;z-index:90;opacity:0;transform:translateY(12px);transition:all .4s var(--ease);pointer-events:none}
 .toast.show{opacity:1;transform:none}
@@ -476,38 +479,38 @@ legend,.f-label{font-weight:700;font-size:.9rem;color:var(--brown-deep);padding:
 .adm-top h1{font-size:1.25rem;color:#fbf3df;margin-inline-end:auto}
 .adm-top .lang{background:transparent;color:#f6ead2;border-color:rgba(227,194,122,.5)}
 .adm-body{padding:26px 0 90px}
-.small-btn{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:.88rem;font-weight:700;color:var(--brown-deep);display:inline-flex;align-items:center;text-decoration:none}
+.small-btn{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:.88rem;font-weight:700;color:var(--brown-deep);display:inline-flex;align-items:center;text-decoration:none}
 .small-btn:hover{border-color:var(--gold)}
 .small-btn.danger{color:var(--bad);border-color:#e6c3bc}
 .adm-top .small-btn{background:transparent;color:#f6ead2;border-color:rgba(227,194,122,.5)}
 .demo-bar{background:#fbf3df;border:1px solid var(--gold);border-radius:6px;padding:12px 16px;font-size:.92rem;color:var(--brown-deep);margin-bottom:22px}
-.gate{max-width:420px;margin:30px auto;background:#fff;border:1px solid var(--line);border-radius:6px;padding:28px;display:grid;gap:14px}
+.gate{max-width:420px;margin:30px auto;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:28px;display:grid;gap:14px}
 .gate h2{font-size:1.5rem;color:var(--brown-deep)}
 .tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
-.tab{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700}
+.tab{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700}
 .tab[aria-selected="true"]{background:var(--brown-deep);color:#f6ead2;border-color:var(--brown-deep)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
 .stat b{display:block;font-family:var(--font-display);font-size:1.8rem;color:var(--brown-deep);font-variant-numeric:tabular-nums;line-height:1.2}
 .stat span{font-size:.88rem;color:var(--muted)}
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
-.bar input[type=search]{flex:1 1 240px;height:44px;border:1px solid var(--line);border-radius:999px;padding:0 18px;background:#fff;font:inherit;color:var(--ink);min-width:0}
-.bar select{height:44px;border:1px solid var(--line);border-radius:999px;padding:0 14px;background:#fff;font:inherit;color:var(--ink)}
-.tablewrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+.bar input[type=search]{flex:1 1 240px;height:44px;border:1px solid var(--line);border-radius:999px;padding:0 18px;background:var(--card);font:inherit;color:var(--ink);min-width:0}
+.bar select{height:44px;border:1px solid var(--line);border-radius:999px;padding:0 14px;background:var(--card);font:inherit;color:var(--ink)}
+.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:6px}
 table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:760px}
 th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
 th{font-size:.84rem;color:var(--muted);font-weight:700;background:var(--paper)}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.82rem;font-weight:700;white-space:nowrap}
-.st-new{background:#f6e7b8;color:#5b4308}
-.st-confirmed{background:#dbe6f2;color:#1f3f66}
-.st-shipped{background:#e8dcf2;color:#4a2a6b}
-.st-delivered{background:#d7ead9;color:var(--ok)}
+.st-new{background:#f3e3b5;color:#5b4308}
+.st-confirmed{background:#ece1cc;color:#4a3324}
+.st-shipped{background:#eed9c6;color:var(--brown)}
+.st-delivered{background:#dcead6;color:var(--ok)}
 .st-cancelled{background:#f2d7d2;color:var(--bad)}
-.sel{height:38px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;font-size:.88rem;padding:0 8px;color:var(--ink)}
+.sel{height:38px;border:1px solid var(--line);border-radius:6px;background:var(--card);font:inherit;font-size:.88rem;padding:0 8px;color:var(--ink)}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
-.pin-in{width:112px;height:40px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font:inherit;background:#fff;color:var(--ink);font-variant-numeric:tabular-nums}
-.pform{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));background:#fff;border:1px solid var(--line);border-radius:6px;padding:18px;margin-bottom:22px}
+.pin-in{width:112px;height:40px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font:inherit;background:var(--card);color:var(--ink);font-variant-numeric:tabular-nums}
+.pform{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;margin-bottom:22px}
 .pform .field input[type=color]{padding:3px;height:44px}
 .pform .btn{align-self:end}
 .od-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -534,7 +537,7 @@ th{font-size:.84rem;color:var(--muted);font-weight:700;background:var(--paper)}
 
 /* Shop views: all, offers, best sellers */
 .views{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
-.views button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-size:.92rem;font-weight:700;color:var(--brown-deep);cursor:pointer;transition:all .25s}
+.views button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:.92rem;font-weight:700;color:var(--brown-deep);cursor:pointer;transition:all .25s}
 .views button[aria-pressed="true"]{background:var(--brown-deep);color:#f6ead2;border-color:var(--brown-deep)}
 .views button[hidden]{display:none}
 .views button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -565,7 +568,7 @@ th{font-size:.84rem;color:var(--muted);font-weight:700;background:var(--paper)}
 /* Admin product cards: work on a phone and on a desktop */
 .adm-note{font-size:.92rem;color:var(--muted);margin:0 0 14px}
 .plist{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
-.pcard{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:14px;min-width:0}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:14px;min-width:0}
 .pcard-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .pcard-head h3{margin:0;font-size:1.05rem;color:var(--brown-deep);overflow-wrap:anywhere}
 .pcard-head .small{overflow-wrap:anywhere}
@@ -614,6 +617,113 @@ html[lang="en"] .banner-tag{font-weight:700;font-style:italic}
 .pcard.is-low{border-color:#d9a441;background:#fffaf0}
 .tag-low{display:inline-block;background:#fde7c2;color:#6f4300;border-radius:999px;padding:3px 10px;font-size:.82rem;font-weight:700}
 .tag-low.out{background:#f6d5d1;color:#8a1f16}
+
+/* Accounts: header button and menu, sign-in sheet, order and profile pages */
+.acct-wrap{position:relative}
+.acct-btn.in{width:auto;min-width:44px;border-radius:999px;padding:0 4px;gap:8px;display:flex;align-items:center}
+.acct-btn.in svg{display:none}
+.acct-init{width:34px;height:34px;border-radius:50%;background:var(--brown);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.95rem;flex-shrink:0}
+.acct-name{display:none;font-weight:700;font-size:.9rem;color:var(--brown-deep);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline-end:6px}
+@media(min-width:900px){.acct-name{display:inline}}
+@media(max-width:899px){#openSearch{display:none}}
+.acct-menu{position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:70;width:min(248px,calc(100vw - 24px));background:var(--cream);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 40px -18px rgba(44,15,7,.5);padding:8px;display:grid;gap:2px}
+.acct-who{margin:0 0 4px;padding:8px 10px 10px;border-bottom:1px solid var(--line);display:grid;gap:2px}
+.acct-who b{color:var(--brown-deep);font-size:1rem;overflow-wrap:anywhere}
+.acct-who span{color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+.acct-menu button{text-align:start;min-height:44px;padding:0 10px;border-radius:6px;font-weight:700;font-size:.95rem;color:var(--brown-deep)}
+.acct-menu button:hover,.acct-menu button:focus-visible{background:var(--paper)}
+.acct-menu button.out{color:var(--bad)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.seg button{min-height:42px;border-radius:999px;font-weight:700;font-size:.92rem;color:var(--brown-deep)}
+.seg button[aria-selected="true"]{background:var(--brown-deep);color:#f6ead2}
+.acct-form{display:grid;gap:14px;margin:0}
+.pw{position:relative;display:block}
+.pw input{padding-inline-end:88px}
+.pw-t{position:absolute;top:50%;transform:translateY(-50%);inset-inline-end:6px;min-height:34px;padding:0 10px;border-radius:999px;font-size:.82rem;font-weight:700;color:var(--brown);background:var(--paper)}
+.pw-t:hover{background:#f3e7cf}
+.field .hint{font-size:.82rem;font-weight:400;color:var(--muted)}
+.field input[readonly]{background:#f6f1e7;color:var(--muted)}
+.co-sec{font-size:1.05rem;color:var(--brown-deep);margin:0;padding-top:16px;border-top:1px solid var(--line)}
+.link-btn{font-weight:700;color:var(--brown);text-decoration:underline;text-underline-offset:3px;min-height:36px;padding:0 4px}
+.acct-note{background:#fbf3df;border:1px solid var(--gold);border-radius:6px;padding:10px 14px;font-size:.9rem;color:var(--brown-deep);margin:0}
+.orders-list{display:grid;gap:12px}
+.ord{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:14px;display:grid;gap:10px;min-width:0}
+.ord-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ord-head b{font-variant-numeric:tabular-nums;color:var(--brown-deep);overflow-wrap:anywhere}
+.ord-date{margin:0;font-size:.85rem;color:var(--muted)}
+.ord-lines{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.92rem}
+.ord-lines li{display:flex;justify-content:space-between;gap:10px}
+.ord-lines li span{min-width:0;overflow-wrap:anywhere}
+.ord-lines b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ord-foot{display:flex;justify-content:space-between;gap:10px;font-weight:700;color:var(--brown-deep);border-top:1px solid var(--line);padding-top:10px}
+.ord-foot b{font-variant-numeric:tabular-nums}
+.acc-sub{font-size:.82rem;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.cu-n{font-variant-numeric:tabular-nums;font-weight:700}
+
+/* ---- Look pass: one palette, a framed footer, and the admin screens on a phone ---- */
+/* Footer: a gold hairline frame inside the dark brown, like a printed label */
+.foot{isolation:isolate}
+.foot::before{content:"";position:absolute;inset:12px;border:1px solid rgba(227,194,122,.22);border-radius:6px;pointer-events:none;z-index:-1}
+.foot::after{content:"";position:absolute;top:0;inset-inline:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--gold-soft) 50%,var(--gold) 80%,transparent)}
+.foot h3{letter-spacing:.01em}
+html[lang="en"] .foot h3{font-family:var(--font-en);font-style:italic}
+.foot-seal{box-shadow:0 0 0 1px rgba(227,194,122,.75),0 0 0 9px rgba(201,161,74,.12),0 0 0 10px rgba(227,194,122,.25),0 18px 34px -18px rgba(0,0,0,.7)}
+.foot-rule{background:linear-gradient(90deg,transparent,rgba(227,194,122,.8) 22%,var(--gold-soft) 50%,rgba(227,194,122,.8) 78%,transparent)}
+.foot-bottom p:first-child{font-family:var(--font-display);color:var(--gold-soft);font-weight:700}
+
+/* Admin status row in the order dialog: a full-width label, a full-width select, a full-width close button */
+.od-status{gap:8px}
+.od-status .sel{width:100%;height:46px;font-size:1rem;padding:0 12px;border-radius:999px}
+.od-foot{display:flex;margin-top:4px}
+.od-foot .btn{width:100%}
+.lines li{flex-wrap:wrap;align-items:baseline}
+.lines li>span{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+
+@media (max-width:639px){
+  .adm-body{padding:18px 0 96px}
+  .adm-top .wrap{gap:10px;padding-block:12px}
+  .adm-top h1{font-size:1.05rem;line-height:1.4}
+  .adm-top .lang{height:36px;padding:0 12px}
+  .demo-bar{padding:10px 12px;font-size:.88rem;line-height:1.6}
+  .tabs{gap:6px;margin-bottom:16px}
+  .tab{min-height:40px;padding:0 14px;font-size:.9rem}
+
+  /* stat cards: two per row, compact */
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .stat{padding:12px 12px 11px;min-width:0}
+  .stat b{font-size:1.35rem;overflow-wrap:anywhere}
+  .stat span{display:block;font-size:.82rem;line-height:1.45;margin-top:2px}
+
+  /* search and filter: one column, full width */
+  .bar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:12px}
+  .bar input[type=search],.bar select{width:100%;height:42px;font-size:.95rem}
+
+  /* orders: each order is a card with labels, the table header is hidden */
+  .tablewrap{overflow:visible;background:none;border:0;border-radius:0}
+  .tablewrap table{min-width:0;display:block;font-size:.95rem}
+  .tablewrap thead{display:none}
+  .tablewrap tbody{display:grid;gap:12px}
+  .tablewrap tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:0 12px 22px -20px rgba(44,15,7,.5)}
+  .tablewrap td{display:grid;gap:3px;border:0;padding:0;min-width:0;text-align:start;overflow-wrap:anywhere}
+  .tablewrap td::before{content:attr(data-l);font-size:.8rem;font-weight:700;color:var(--muted);line-height:1.4}
+  #orderRows td:nth-child(1),#orderRows td:nth-child(2){grid-column:1/-1}
+  #orderRows td:nth-child(1){font-size:1.05rem;font-weight:700;color:var(--brown-deep);padding-bottom:8px;border-bottom:1px solid var(--line)}
+  #orderRows td:nth-child(5){grid-column:1/-1;font-size:1.05rem;font-weight:700;color:var(--brown-deep)}
+  #orderRows td:nth-child(6),#orderRows td:nth-child(7){grid-column:1/-1}
+  .od-st .sel{width:100%;height:44px;font-size:.95rem;padding:0 10px;border-radius:999px}
+  .od-acts .acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%}
+  .od-acts .small-btn{width:100%;min-height:44px;justify-content:center;padding:0 8px;font-size:.92rem}
+
+  /* customers: the same card layout */
+  #custRows td:nth-child(1){grid-column:1/-1;font-weight:700;color:var(--brown-deep);font-size:1.02rem}
+  #custRows td:nth-child(3){grid-column:1/-1}
+  #tabCustomers .tablewrap tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+
+  .od-head h2{font-size:1.3rem}
+  .co-body{padding:26px 20px 22px;gap:12px}
+  .modal{padding:14px 10px}
+  .dl{grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:6px 12px}
+}
 </style>
 </head>
 <body>
@@ -635,6 +745,15 @@ html[lang="en"] .banner-tag{font-weight:700;font-style:italic}
       <button class="icon-btn" id="openSearch" aria-label="بحث" data-i18n-aria="search_label"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
       <button class="lang" data-lang-toggle data-i18n="lang_btn">English</button>
       <button class="icon-btn" id="soundBtn" data-sound aria-pressed="true" aria-label="صوت الموقع" title="كتم الصوت"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="snd-x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
+      <div class="acct-wrap">
+        <button class="icon-btn acct-btn" id="acctBtn" aria-haspopup="true" aria-expanded="false" aria-label="الحساب" data-i18n-aria="acct_label"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg><span class="acct-init" id="acctInit" hidden></span><span class="acct-name" id="acctName"></span></button>
+        <div class="acct-menu" id="acctMenu" role="menu" hidden>
+          <div class="acct-who"><b id="acctWho"></b><span id="acctMail"></span></div>
+          <button role="menuitem" data-acct="orders" data-i18n="acct_orders">طلباتي</button>
+          <button role="menuitem" data-acct="profile" data-i18n="acct_profile">حسابي</button>
+          <button role="menuitem" class="out" data-acct="logout" data-i18n="acct_logout">تسجيل خروج</button>
+        </div>
+      </div>
       <button class="icon-btn" data-cart aria-label="السلة" data-i18n-aria="cart"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="count" id="cartCount">0</span></button>
     </div>
   </div>
@@ -933,6 +1052,8 @@ html[lang="en"] .banner-tag{font-weight:700;font-style:italic}
     <div class="co-body">
       <h2 id="coTitle" data-i18n="co_title">بيانات الطلب</h2>
       <p class="small" data-i18n="co_note">الطلب بيتسجل على المتصفح ده (عرض تجريبي).</p>
+      <p class="acct-note" id="coAcct" hidden></p>
+      <p class="small" id="coGuest"><button class="link-btn" type="button" data-auth-open="login" data-i18n="co_have_acct">عندك حساب؟ سجّل دخول عشان نملأ بياناتك</button></p>
       <label class="field"><span data-i18n="co_name">الاسم</span><input id="coName" autocomplete="name"></label>
       <label class="field"><span data-i18n="co_phone">رقم الهاتف</span><input id="coPhone" type="tel" inputmode="tel" autocomplete="tel"></label>
       <label class="field"><span data-i18n="co_addr">العنوان بالتفصيل</span><textarea id="coAddr" autocomplete="street-address"></textarea></label>
@@ -942,6 +1063,84 @@ html[lang="en"] .banner-tag{font-weight:700;font-style:italic}
         <button class="btn btn-line" data-close data-i18n="co_back">رجوع</button>
         <button class="btn btn-brown" id="coSend" data-i18n="co_send">تأكيد الطلب</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="acct" role="dialog" aria-modal="true" aria-labelledby="acctTitle" aria-hidden="true">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-card">
+    <button class="x" data-close aria-label="إغلاق" data-i18n-aria="close">×</button>
+    <div class="co-body">
+      <h2 id="acctTitle" data-i18n="acct_title">حسابك</h2>
+      <div class="seg" role="tablist">
+        <button type="button" role="tab" data-auth-tab="login" aria-selected="true" data-i18n="acct_login_tab">تسجيل دخول</button>
+        <button type="button" role="tab" data-auth-tab="signup" aria-selected="false" data-i18n="acct_signup_tab">حساب جديد</button>
+      </div>
+
+      <form id="loginForm" class="acct-form" novalidate>
+        <label class="field"><span data-i18n="acct_login_id">البريد الإلكتروني أو رقم الهاتف</span><input id="liId" type="text" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label>
+        <label class="field"><span data-i18n="acct_pw">كلمة السر</span>
+          <span class="pw"><input id="liPw" type="password" autocomplete="current-password"><button type="button" class="pw-t" data-pw="liPw" aria-pressed="false" data-i18n="acct_show">إظهار</button></span>
+        </label>
+        <p class="err" id="liErr" role="alert"></p>
+        <button class="btn btn-brown btn-wide" type="submit" id="liBtn" data-i18n="acct_login_btn">دخول</button>
+      </form>
+
+      <form id="signForm" class="acct-form" novalidate hidden>
+        <label class="field"><span data-i18n="acct_name">الاسم</span><input id="suName" type="text" autocomplete="name"></label>
+        <label class="field"><span data-i18n="acct_phone">رقم الهاتف</span><input id="suPhone" type="tel" inputmode="tel" autocomplete="tel"></label>
+        <label class="field"><span data-i18n="acct_email">البريد الإلكتروني</span><input id="suEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+        <label class="field"><span><span data-i18n="acct_pw">كلمة السر</span> <span class="hint" data-i18n="acct_pw_hint">6 أحرف على الأقل</span></span>
+          <span class="pw"><input id="suPw" type="password" autocomplete="new-password"><button type="button" class="pw-t" data-pw="suPw" aria-pressed="false" data-i18n="acct_show">إظهار</button></span>
+        </label>
+        <p class="err" id="suErr" role="alert"></p>
+        <button class="btn btn-brown btn-wide" type="submit" id="suBtn" data-i18n="acct_signup_btn">إنشاء الحساب</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="ordersModal" role="dialog" aria-modal="true" aria-labelledby="ordersTitle" aria-hidden="true">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-card">
+    <button class="x" data-close aria-label="إغلاق" data-i18n-aria="close">×</button>
+    <div class="co-body">
+      <h2 id="ordersTitle" data-i18n="acct_orders">طلباتي</h2>
+      <p class="small" data-i18n="acct_orders_note">الطلبات اللي اتعملت على الحساب ده، وحالة كل طلب.</p>
+      <div class="orders-list" id="ordersList"></div>
+      <p class="empty" id="ordersEmpty" hidden data-i18n="acct_no_orders">لسه مفيش طلبات على الحساب ده.</p>
+      <div class="qv-buy"><button class="btn btn-line" data-close data-i18n="co_back">رجوع</button><button class="btn btn-brown" data-shop-go data-i18n="acct_shop">كمّل تسوّق</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profTitle" aria-hidden="true">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-card">
+    <button class="x" data-close aria-label="إغلاق" data-i18n-aria="close">×</button>
+    <div class="co-body">
+      <h2 id="profTitle" data-i18n="acct_profile">حسابي</h2>
+      <form id="profForm" class="acct-form" novalidate>
+        <label class="field"><span data-i18n="acct_name">الاسم</span><input id="pfName" type="text" autocomplete="name"></label>
+        <label class="field"><span data-i18n="acct_phone">رقم الهاتف</span><input id="pfPhone" type="tel" inputmode="tel" autocomplete="tel"></label>
+        <label class="field"><span data-i18n="acct_email_ro">البريد الإلكتروني (للدخول، مش بيتغير)</span><input id="pfEmail" type="email" readonly tabindex="-1"></label>
+        <label class="field"><span data-i18n="acct_addr">العنوان المحفوظ</span><textarea id="pfAddr" autocomplete="street-address"></textarea></label>
+        <p class="err" id="pfErr" role="alert"></p>
+        <button class="btn btn-brown btn-wide" type="submit" data-i18n="acct_save">احفظ التغييرات</button>
+      </form>
+      <h3 class="co-sec" data-i18n="acct_pw_title">تغيير كلمة السر</h3>
+      <form id="pwForm" class="acct-form" novalidate>
+        <label class="field"><span data-i18n="acct_cur_pw">كلمة السر الحالية</span>
+          <span class="pw"><input id="cpOld" type="password" autocomplete="current-password"><button type="button" class="pw-t" data-pw="cpOld" aria-pressed="false" data-i18n="acct_show">إظهار</button></span>
+        </label>
+        <label class="field"><span><span data-i18n="acct_new_pw">كلمة السر الجديدة</span> <span class="hint" data-i18n="acct_pw_hint">6 أحرف على الأقل</span></span>
+          <span class="pw"><input id="cpNew" type="password" autocomplete="new-password"><button type="button" class="pw-t" data-pw="cpNew" aria-pressed="false" data-i18n="acct_show">إظهار</button></span>
+        </label>
+        <p class="err" id="cpErr" role="alert"></p>
+        <button class="btn btn-line btn-wide" type="submit" data-i18n="acct_pw_btn">غيّر كلمة السر</button>
+      </form>
+      <div class="qv-buy"><button class="btn btn-line" data-close data-i18n="co_back">رجوع</button></div>
     </div>
   </div>
 </div>
@@ -997,6 +1196,7 @@ html[lang="en"] .banner-tag{font-weight:700;font-style:italic}
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" data-tab="orders" aria-selected="true" data-i18n="tab_orders">الطلبات</button>
         <button class="tab" role="tab" data-tab="products" aria-selected="false" data-i18n="tab_products">المنتجات</button>
+        <button class="tab" role="tab" data-tab="customers" aria-selected="false" data-i18n="tab_customers">العملاء</button>
       </div>
 
       <div id="tabOrders">
@@ -1020,6 +1220,19 @@ html[lang="en"] .banner-tag{font-weight:700;font-style:italic}
           </table>
         </div>
         <p class="empty" id="oEmpty" hidden data-i18n="o_none">مفيش طلبات لسه.</p>
+      </div>
+
+      <div id="tabCustomers" hidden>
+        <p class="adm-note" data-i18n="cu_note">العملاء اللي عملوا حساب على الموقع ده. عدد الطلبات بيشمل كل طلبات الحساب.</p>
+        <div class="tablewrap">
+          <table>
+            <thead><tr>
+              <th data-i18n="cu_name">الاسم</th><th data-i18n="cu_phone">الهاتف</th><th data-i18n="cu_email">البريد الإلكتروني</th><th data-i18n="cu_orders">عدد الطلبات</th>
+            </tr></thead>
+            <tbody id="custRows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="cuEmpty" hidden data-i18n="cu_none">لسه مفيش عملاء مسجلين.</p>
       </div>
 
       <div id="tabProducts" hidden>
@@ -1102,7 +1315,22 @@ const T = {
     co_title:'بيانات الطلب', co_note:'الطلب بيتسجل على المتصفح ده بس (عرض تجريبي). الشحن بيتأكد معاك بعد الطلب.',
     co_name:'الاسم', co_phone:'رقم الهاتف', co_addr:'العنوان بالتفصيل', co_notes:'ملاحظات (اختياري)',
     co_send:'تأكيد الطلب', co_back:'رجوع', co_bad:'اكتب الاسم ورقم هاتف صحيح والعنوان', co_done:'تم تسجيل طلبك. رقمه',
-    banner_tag:'رشة واحدة.. وحكاية كاملة', banner_alt:'زجاجة عطر ترش رذاذًا دافئًا مع أشعة ضوء على خلفية داكنة',
+    acct_label:'الحساب', acct_title:'حسابك', acct_login_tab:'تسجيل دخول', acct_signup_tab:'حساب جديد',
+    acct_login_id:'البريد الإلكتروني أو رقم الهاتف', acct_pw:'كلمة السر', acct_show:'إظهار', acct_hide:'إخفاء', acct_pw_hint:'6 أحرف على الأقل',
+    acct_login_btn:'دخول', acct_signup_btn:'إنشاء الحساب', acct_name:'الاسم', acct_phone:'رقم الهاتف', acct_email:'البريد الإلكتروني',
+    acct_e_name:'اكتب اسمك (حرفين على الأقل)', acct_e_phone:'رقم الهاتف لازم يكون من 8 لـ 15 رقم', acct_e_email:'اكتب بريد إلكتروني صحيح',
+    acct_e_pw:'كلمة السر لازم تكون 6 أحرف على الأقل', acct_e_login:'اكتب البريد الإلكتروني أو رقم الهاتف', acct_e_addr:'اكتب العنوان', acct_e_cur:'اكتب كلمة السر الحالية',
+    acct_err_email_taken:'الإيميل ده مسجل قبل كده. سجّل دخول بدله.', acct_err_phone_taken:'الرقم ده مسجل على حساب تاني.',
+    acct_err_bad_login:'البيانات دي مش مطابقة. جرّب تاني.', acct_err_bad_pw:'كلمة السر الحالية غلط.',
+    acct_err_nocrypto:'المتصفح ده مش بيسمح بالحسابات هنا. جرّب متصفح تاني.', acct_err_no_session:'سجّل دخول الأول.',
+    acct_welcome:'أهلاً {x}! حسابك اتعمل.', acct_hi:'أهلاً {x}', acct_bye:'خرجت من حسابك', acct_saved:'بياناتك اتحفظت', acct_pw_saved:'كلمة السر اتغيّرت',
+    acct_orders:'طلباتي', acct_profile:'حسابي', acct_logout:'تسجيل خروج', acct_orders_note:'الطلبات اللي اتعملت على الحساب ده، وحالة كل طلب.',
+    acct_no_orders:'لسه مفيش طلبات على الحساب ده.', acct_shop:'كمّل تسوّق', acct_save:'احفظ التغييرات', acct_addr:'العنوان المحفوظ',
+    acct_email_ro:'البريد الإلكتروني (للدخول، مش بيتغير)', acct_pw_title:'تغيير كلمة السر', acct_cur_pw:'كلمة السر الحالية', acct_new_pw:'كلمة السر الجديدة', acct_pw_btn:'غيّر كلمة السر',
+    co_have_acct:'عندك حساب؟ سجّل دخول عشان نملأ بياناتك', co_signed:'داخل باسم {x}. بياناتك اتملت تلقائي.',
+    o_account:'الحساب', tab_customers:'العملاء', cu_note:'العملاء اللي عملوا حساب على الموقع ده. عدد الطلبات بيشمل كل طلبات الحساب.',
+    cu_name:'الاسم', cu_phone:'الهاتف', cu_email:'البريد الإلكتروني', cu_orders:'عدد الطلبات', cu_none:'لسه مفيش عملاء مسجلين.',
+    banner_tag:'رشة واحدة.. وحكاية كاملة',banner_alt:'زجاجة عطر ترش رذاذًا دافئًا مع أشعة ضوء على خلفية داكنة',
     sound_label:'صوت الموقع', sound_mute:'كتم الصوت', sound_unmute:'تشغيل الصوت', sound_mute_btn:'كتم الصوت', sound_unmute_btn:'تشغيل الصوت', thanks_no:'رقم الطلب', thanks_ok:'تمام',
     adm_title:'لوحة الإدارة', adm_back:'رجوع للمتجر', adm_logout:'خروج',
     adm_demo:'<b>عرض تجريبي.</b> الطلبات بتتسجل على المتصفح ده بس، ومتظهرش على أي جهاز تاني. عشان الطلبات توصل من كل الأجهزة لازم قاعدة بيانات زي Firebase أو Supabase.',
@@ -1120,7 +1348,7 @@ const T = {
     stock_reopen_fail:'مفيش مخزون كفاية نرجّع الطلب ده.', p_low_tag:'مخزون قليل', p_out_tag:'خلص من المخزون', p_stock50:'مخزون 50 مل', p_stock100:'مخزون 100 مل',
     p_name:'المنتج', p_del:'حذف', p_reset:'رجوع للمنتجات الأصلية', p_saved:'اتحفظ', p_need:'اكتب اسم المنتج والسعرين الأول',
     p_added:'المنتج اتضاف', p_deleted:'المنتج اتشال', p_resetdone:'رجعنا للمنتجات الأصلية',
-    st:{new:'جديد', confirmed:'مؤكد', shipped:'اتشحن', delivered:'اتسلّم', cancelled:'ملغي'},
+    st:{new:'جديد', confirmed:'قيد التجهيز',shipped:'اتشحن', delivered:'اتسلّم', cancelled:'ملغي'},
     fam_name:{oud:'عود',floral:'زهري',woody:'خشبي',fresh:'منعش',oriental:'شرقي'},
     gen_name:{men:'للرجال',women:'للنساء',unisex:'للجنسين'}
   },
@@ -1165,7 +1393,22 @@ const T = {
     co_title:'Your details', co_note:'This order is saved in this browser only (demo). We confirm shipping with you after the order.',
     co_name:'Name', co_phone:'Phone number', co_addr:'Full address', co_notes:'Notes (optional)',
     co_send:'Place order', co_back:'Back', co_bad:'Enter a name, a valid phone number and an address', co_done:'Your order is in. Order number',
-    banner_tag:'One spray. A whole story.', banner_alt:'Perfume bottle releasing a warm spray and light rays on a dark background',
+    acct_label:'Account', acct_title:'Your account', acct_login_tab:'Log in', acct_signup_tab:'Sign up',
+    acct_login_id:'Email or phone number', acct_pw:'Password', acct_show:'Show', acct_hide:'Hide', acct_pw_hint:'at least 6 characters',
+    acct_login_btn:'Log in', acct_signup_btn:'Create account', acct_name:'Name', acct_phone:'Phone number', acct_email:'Email',
+    acct_e_name:'Enter your name (at least 2 letters)', acct_e_phone:'Phone number must be 8 to 15 digits', acct_e_email:'Enter a valid email address',
+    acct_e_pw:'Password must be at least 6 characters', acct_e_login:'Enter your email or phone number', acct_e_addr:'Enter an address', acct_e_cur:'Enter your current password',
+    acct_err_email_taken:'This email already has an account. Log in instead.', acct_err_phone_taken:'This phone number is used by another account.',
+    acct_err_bad_login:'These details do not match. Try again.', acct_err_bad_pw:'Your current password is wrong.',
+    acct_err_nocrypto:'This browser cannot create accounts here. Try another browser.', acct_err_no_session:'Please log in first.',
+    acct_welcome:'Welcome {x}! Your account is ready.', acct_hi:'Hi {x}', acct_bye:'You are logged out', acct_saved:'Your details are saved', acct_pw_saved:'Password changed',
+    acct_orders:'My orders', acct_profile:'My account', acct_logout:'Log out', acct_orders_note:'Orders placed on this account, and the status of each one.',
+    acct_no_orders:'No orders on this account yet.', acct_shop:'Keep shopping', acct_save:'Save changes', acct_addr:'Saved address',
+    acct_email_ro:'Email (used to log in, cannot change)', acct_pw_title:'Change password', acct_cur_pw:'Current password', acct_new_pw:'New password', acct_pw_btn:'Change password',
+    co_have_acct:'Have an account? Log in to fill in your details', co_signed:'Logged in as {x}. Your details are filled in.',
+    o_account:'Account', tab_customers:'Customers', cu_note:'Customers who created an account on this site. The order count includes all orders on the account.',
+    cu_name:'Name', cu_phone:'Phone', cu_email:'Email', cu_orders:'Orders', cu_none:'No customers yet.',
+    banner_tag:'One spray. A whole story.',banner_alt:'Perfume bottle releasing a warm spray and light rays on a dark background',
     sound_label:'Site sound', sound_mute:'Mute sound', sound_unmute:'Turn sound on', sound_mute_btn:'Mute sound', sound_unmute_btn:'Turn sound on', thanks_no:'Order number', thanks_ok:'Done',
     adm_title:'Admin', adm_back:'Back to shop', adm_logout:'Log out',
     adm_demo:'<b>Demo.</b> Orders are saved in this browser only and will not show on any other device. Real orders across devices need a database such as Firebase or Supabase.',
@@ -1183,7 +1426,7 @@ const T = {
     stock_reopen_fail:'Not enough stock to reopen this order.', p_low_tag:'Low stock', p_out_tag:'Out of stock', p_stock50:'Stock 50 ml', p_stock100:'Stock 100 ml',
     p_name:'Product', p_del:'Delete', p_reset:'Restore original products', p_saved:'Saved', p_need:'Enter a product name and both prices',
     p_added:'Product added', p_deleted:'Product removed', p_resetdone:'Original products restored',
-    st:{new:'New', confirmed:'Confirmed', shipped:'Shipped', delivered:'Delivered', cancelled:'Cancelled'},
+    st:{new:'New', confirmed:'Preparing',shipped:'Shipped', delivered:'Delivered', cancelled:'Cancelled'},
     fam_name:{oud:'Oud',floral:'Floral',woody:'Woody',fresh:'Fresh',oriental:'Oriental'},
     gen_name:{men:'For Him',women:'For Her',unisex:'Unisex'}
   }
@@ -1676,9 +1919,244 @@ function openDrawer(on){
 }
 function closeCart(){ openDrawer(false); }
 function closeAll(){
-  ['#qv','#co','#orderModal'].forEach(s => { const m = $(s); if(m && m.classList.contains('open')) closeModal(s); });
+  toggleMenu(false);
+  ['#qv','#co','#orderModal','#acct','#ordersModal','#profileModal'].forEach(s => { const m = $(s); if(m && m.classList.contains('open')) closeModal(s); });
   if($('#thanks').classList.contains('open')) closeThanks();
   if($('#cart').classList.contains('open')) closeCart();
+}
+
+/* ===== Accounts =====
+   Part 1 is the auth layer, `Auth`. It is the only code that reads or writes saved accounts. The site uses:
+   Auth.signUp, Auth.signIn, Auth.signOut, Auth.currentUser, Auth.updateProfile, Auth.changePassword,
+   and Auth.list (admin customers table only). Every call returns plain objects; no password or hash ever leaves this block.
+   Part 2 is the account screens further down, and they only talk to Auth.
+
+   DEMO ONLY. Accounts live in this browser's localStorage. They do not follow the customer to another device,
+   and anyone with access to this browser can read the stored data, so this is not secure.
+   To go live, replace the bodies of these functions with Supabase Auth: supabase.auth.signUp, signInWithPassword,
+   signOut, getUser, and a `profiles` table for name, phone and address. Keep the return shapes the same and the rest of the site does not change. */
+const Auth = (() => {
+  const USERS_KEY = 'mp_users', SESSION_KEY = 'mp_session';
+  const toHex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  const randomHex = () => { const a = new Uint8Array(16); crypto.getRandomValues(a); return toHex(a.buffer); };
+  const cleanPhone = s => String(s || '').replace(/[\s+\-()]/g, '');
+  const readUsers = () => { const u = readJSON(USERS_KEY, []); return Array.isArray(u) ? u : []; };
+  const writeUsers = u => writeJSON(USERS_KEY, u);
+  /* What the rest of the site may see: never the salt or the hash. */
+  const publicUser = u => ({ id: u.id, name: u.name, phone: u.phone, email: u.email, address: u.address || '', created: u.created });
+  /* Salted SHA-256 with crypto.subtle: hash = SHA-256(salt + ':' + password). The password itself is never stored. */
+  async function hashPassword(salt, password){
+    return toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + password)));
+  }
+  function currentUser(){
+    const id = store.get(SESSION_KEY);
+    const u = id ? readUsers().find(x => x.id === id) : null;
+    return u ? publicUser(u) : null;
+  }
+  /* Returns { ok:true, user } or { ok:false, error } with error = 'email_taken' | 'phone_taken'. */
+  async function signUp({ name, phone, email, password }){
+    const users = readUsers();
+    const mail = String(email || '').trim().toLowerCase();
+    const digits = cleanPhone(phone);
+    if(users.some(u => u.email === mail)) return { ok:false, error:'email_taken' };
+    if(users.some(u => phoneKey(u.phone) === phoneKey(digits))) return { ok:false, error:'phone_taken' };
+    const salt = randomHex();
+    const u = { id: 'u-' + Date.now().toString(36) + randomHex().slice(0, 6), name: String(name).trim(), phone: digits, email: mail,
+      address: '', created: new Date().toISOString(), salt, hash: await hashPassword(salt, password) };
+    users.push(u); writeUsers(users); store.set(SESSION_KEY, u.id);
+    return { ok:true, user: publicUser(u) };
+  }
+  /* `login` is an email or a phone number. Both wrong cases give the same error, so the form does not reveal which accounts exist. */
+  async function signIn({ login, password }){
+    const id = String(login || '').trim();
+    const mail = id.toLowerCase(), key = phoneKey(id);
+    const isMail = id.includes('@');
+    const u = readUsers().find(x => isMail ? x.email === mail : (key && phoneKey(x.phone) === key));
+    if(!u || (await hashPassword(u.salt, password)) !== u.hash) return { ok:false, error:'bad_login' };
+    store.set(SESSION_KEY, u.id);
+    return { ok:true, user: publicUser(u) };
+  }
+  function signOut(){ store.set(SESSION_KEY, ''); }
+  /* Name, phone and address can change. Email is the login and stays as it was. */
+  function updateProfile({ name, phone, address }){
+    const me = currentUser();
+    if(!me) return { ok:false, error:'no_session' };
+    const users = readUsers(), u = users.find(x => x.id === me.id);
+    const digits = cleanPhone(phone);
+    if(users.some(x => x.id !== u.id && phoneKey(x.phone) === phoneKey(digits))) return { ok:false, error:'phone_taken' };
+    u.name = String(name).trim(); u.phone = digits; u.address = String(address || '').trim();
+    writeUsers(users);
+    return { ok:true, user: publicUser(u) };
+  }
+  /* Checks the current password first, then stores a new salt and hash. */
+  async function changePassword(oldPassword, newPassword){
+    const me = currentUser();
+    if(!me) return { ok:false, error:'no_session' };
+    const users = readUsers(), u = users.find(x => x.id === me.id);
+    if((await hashPassword(u.salt, oldPassword)) !== u.hash) return { ok:false, error:'bad_pw' };
+    u.salt = randomHex();
+    u.hash = await hashPassword(u.salt, newPassword);
+    writeUsers(users);
+    return { ok:true };
+  }
+  /* Admin only: every account, without salt or hash. */
+  function list(){ return readUsers().map(publicUser); }
+  return { signUp, signIn, signOut, currentUser, updateProfile, changePassword, list };
+})();
+
+/* Part 2: account screens. ME is the signed-in account (public fields only). */
+let ME = null;
+let ACCOUNTS = [];
+const RX_MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const validPhone = s => /^\d{8,15}$/.test(String(s).replace(/[\s+\-()]/g, ''));
+const initialOf = s => { const c = String(s || '').trim().charAt(0); return c ? c.toUpperCase() : '?'; };
+const isOpen = sel => { const m = $(sel); return !!m && m.classList.contains('open'); };
+function refreshMe(){ ME = Auth.currentUser(); paintAcct(); }
+function paintAcct(){
+  const b = $('#acctBtn');
+  b.classList.toggle('in', !!ME);
+  $('#acctInit').hidden = !ME;
+  $('#acctInit').textContent = ME ? initialOf(ME.name) : '';
+  $('#acctName').textContent = ME ? ME.name : '';
+  $('#acctWho').textContent = ME ? ME.name : '';
+  $('#acctMail').textContent = ME ? ME.email : '';
+  if(!ME) toggleMenu(false);
+}
+function toggleMenu(force){
+  const m = $('#acctMenu'), open = force === undefined ? m.hidden : !!force;
+  m.hidden = !open;
+  $('#acctBtn').setAttribute('aria-expanded', String(open));
+}
+function setAuthTab(tab){
+  $$('[data-auth-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.authTab === tab)));
+  $('#loginForm').hidden = tab !== 'login';
+  $('#signForm').hidden = tab !== 'signup';
+}
+function openAuth(tab){
+  toggleMenu(false);
+  setAuthTab(tab || 'login');
+  $('#liErr').textContent = ''; $('#suErr').textContent = '';
+  openModal('#acct');
+  setTimeout(() => { const f = (tab === 'signup') ? $('#suName') : $('#liId'); if(f) f.focus({preventScroll:true}); }, 350);
+}
+function togglePw(id, btn){
+  const i = $('#' + id), show = i.type === 'password';
+  i.type = show ? 'text' : 'password';
+  btn.setAttribute('aria-pressed', String(show));
+  btn.dataset.i18n = show ? 'acct_hide' : 'acct_show';
+  btn.textContent = t(show ? 'acct_hide' : 'acct_show');
+}
+function hidePw(id){
+  const i = $('#' + id);
+  if(i && i.type !== 'password') togglePw(id, document.querySelector(`[data-pw="${id}"]`));
+}
+async function submitLogin(e){
+  e.preventDefault();
+  const login = $('#liId').value.trim(), pw = $('#liPw').value;
+  if(!login){ $('#liErr').textContent = t('acct_e_login'); $('#liId').focus(); return; }
+  if(!pw){ $('#liErr').textContent = t('acct_e_pw'); $('#liPw').focus(); return; }
+  $('#liErr').textContent = '';
+  const btn = $('#liBtn'); btn.disabled = true;
+  let r;
+  try{ r = await Auth.signIn({ login, password: pw }); }catch(err){ r = { ok:false, error:'nocrypto' }; }
+  btn.disabled = false;
+  if(!r.ok){ $('#liErr').textContent = t('acct_err_' + r.error); $('#liPw').select(); return; }
+  $('#liPw').value = ''; hidePw('liPw');
+  refreshMe();
+  if(isOpen('#co')) prefillCheckout();
+  closeModal('#acct');
+  toast(t('acct_hi').replace('{x}', ME.name));
+}
+async function submitSignUp(e){
+  e.preventDefault();
+  const name = $('#suName').value.trim(), phone = $('#suPhone').value.trim(), mail = $('#suEmail').value.trim(), pw = $('#suPw').value;
+  const checks = [
+    [name.length < 2, 'acct_e_name', '#suName'],
+    [!validPhone(phone), 'acct_e_phone', '#suPhone'],
+    [!RX_MAIL.test(mail), 'acct_e_email', '#suEmail'],
+    [pw.length < 6, 'acct_e_pw', '#suPw']
+  ];
+  const bad = checks.find(c => c[0]);
+  $('#suErr').textContent = bad ? t(bad[1]) : '';
+  if(bad){ $(bad[2]).focus(); return; }
+  const btn = $('#suBtn'); btn.disabled = true;
+  let r;
+  try{ r = await Auth.signUp({ name, phone, email: mail, password: pw }); }catch(err){ r = { ok:false, error:'nocrypto' }; }
+  btn.disabled = false;
+  if(!r.ok){ $('#suErr').textContent = t('acct_err_' + r.error); return; }
+  e.target.reset(); hidePw('suPw');
+  refreshMe();
+  if(isOpen('#co')) prefillCheckout();
+  closeModal('#acct');
+  toast(t('acct_welcome').replace('{x}', ME.name));
+}
+function logout(){
+  Auth.signOut();
+  refreshMe();
+  closeModal('#ordersModal'); closeModal('#profileModal');
+  toast(t('acct_bye'));
+}
+function openMyOrders(){
+  toggleMenu(false);
+  if(!ME) return openAuth('login');
+  loadOrders();
+  renderMyOrders();
+  openModal('#ordersModal');
+}
+/* طلباتي: only the orders placed on this account, newest first. */
+function renderMyOrders(){
+  const mine = ME ? ORDERS.filter(o => o.uid === ME.id).sort((a, b) => b.date.localeCompare(a.date)) : [];
+  $('#ordersList').innerHTML = mine.map(o => `<article class="ord">
+    <div class="ord-head"><b>${esc(o.id)}</b><span class="pill st-${esc(o.status)}">${statusLabel(o.status)}</span></div>
+    <p class="ord-date">${dateStr(o.date)}</p>
+    <ul class="ord-lines">${o.items.map(i => `<li><span>${esc(S.lang === 'ar' ? i.ar : i.en)} · ${i.size} ${t('ml')} × ${i.qty}</span><b>${fmt(i.unit * i.qty)} ${cur()}</b></li>`).join('')}</ul>
+    <div class="ord-foot"><span>${t('o_sum')}</span><b>${fmt(o.total)} ${cur()}</b></div>
+  </article>`).join('');
+  $('#ordersEmpty').hidden = mine.length > 0;
+}
+function openProfile(){
+  toggleMenu(false);
+  if(!ME) return openAuth('login');
+  $('#pfName').value = ME.name; $('#pfPhone').value = ME.phone; $('#pfEmail').value = ME.email; $('#pfAddr').value = ME.address || '';
+  $('#pfErr').textContent = ''; $('#cpErr').textContent = '';
+  $('#cpOld').value = ''; $('#cpNew').value = ''; hidePw('cpOld'); hidePw('cpNew');
+  openModal('#profileModal');
+}
+function saveProfile(e){
+  e.preventDefault();
+  const name = $('#pfName').value.trim(), phone = $('#pfPhone').value.trim(), addr = $('#pfAddr').value.trim();
+  const bad = name.length < 2 ? 'acct_e_name' : !validPhone(phone) ? 'acct_e_phone' : !addr ? 'acct_e_addr' : '';
+  $('#pfErr').textContent = bad ? t(bad) : '';
+  if(bad) return;
+  const r = Auth.updateProfile({ name, phone, address: addr });
+  if(!r.ok){ $('#pfErr').textContent = t('acct_err_' + r.error); return; }
+  refreshMe();
+  toast(t('acct_saved'));
+}
+async function savePassword(e){
+  e.preventDefault();
+  const oldPw = $('#cpOld').value, newPw = $('#cpNew').value;
+  const bad = !oldPw ? 'acct_e_cur' : newPw.length < 6 ? 'acct_e_pw' : '';
+  $('#cpErr').textContent = bad ? t(bad) : '';
+  if(bad) return;
+  let r;
+  try{ r = await Auth.changePassword(oldPw, newPw); }catch(err){ r = { ok:false, error:'nocrypto' }; }
+  if(!r.ok){ $('#cpErr').textContent = t('acct_err_' + r.error); return; }
+  $('#cpOld').value = ''; $('#cpNew').value = ''; hidePw('cpOld'); hidePw('cpNew');
+  toast(t('acct_pw_saved'));
+}
+/* Checkout: fills name, phone and address from the account. Guests see a link to log in instead. */
+function prefillCheckout(){
+  const box = $('#coAcct'), guest = $('#coGuest');
+  if(ME){
+    if(ME.name) $('#coName').value = ME.name;
+    if(ME.phone) $('#coPhone').value = ME.phone;
+    if(ME.address) $('#coAddr').value = ME.address;
+    box.textContent = t('co_signed').replace('{x}', ME.name);
+    box.hidden = false; guest.hidden = true;
+  } else {
+    box.hidden = true; guest.hidden = false;
+  }
 }
 
 /* Checkout: creates an order and saves it in this browser */
@@ -1686,11 +2164,14 @@ function openCheckout(){
   if(!S.cart.length) return;
   closeCart();
   $('#coErr').textContent = '';
+  refreshMe();
+  prefillCheckout();
   openModal('#co');
   setTimeout(() => { const n = $('#coName'); if(n) n.focus({preventScroll:true}); }, 350);
 }
 function placeOrder(){
   if(!S.cart.length) return;
+  const me = Auth.currentUser();
   const name = $('#coName').value.trim();
   const phone = $('#coPhone').value.trim();
   const addr = $('#coAddr').value.trim();
@@ -1727,7 +2208,8 @@ function placeOrder(){
   const order = {
     id: 'MP' + now.getTime().toString(36).toUpperCase().slice(-6),
     name, phone, address: addr, notes: extra, items, total,
-    date: now.toISOString(), status: 'new', held: true
+    date: now.toISOString(), status: 'new', held: true,
+    uid: me ? me.id : null
   };
   ORDERS.push(order);
   saveOrders();
@@ -1958,6 +2440,8 @@ function renderAdmin(){
   $$('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === A.tab)));
   $('#tabOrders').hidden = A.tab !== 'orders';
   $('#tabProducts').hidden = A.tab !== 'products';
+  $('#tabCustomers').hidden = A.tab !== 'customers';
+  if(A.tab === 'customers') renderCustomers();
   const sel = $('#ofilter');
   sel.innerHTML = `<option value="all">${t('o_all')}</option>` + STATUSES.map(s => `<option value="${s}">${statusLabel(s)}</option>`).join('');
   sel.value = A.status;
@@ -1984,28 +2468,33 @@ function statusSelect(o){
 }
 function renderOrders(){
   const q = A.q.trim().toLowerCase();
+  ACCOUNTS = Auth.list();
   const rows = ORDERS
     .filter(o => (A.status === 'all' || o.status === A.status) &&
-      (!q || [o.id, o.name, o.phone, o.address].join(' ').toLowerCase().includes(q)))
+      (!q || [o.id, o.name, o.phone, o.address, (accOf(o) || {}).email || ''].join(' ').toLowerCase().includes(q)))
     .sort((a,b) => b.date.localeCompare(a.date));
-  $('#orderRows').innerHTML = rows.map(o => `<tr>
-    <td class="num">${esc(o.id)}</td>
-    <td>${esc(o.name)}</td>
-    <td class="num">${esc(o.phone)}</td>
-    <td>${dateStr(o.date)}</td>
-    <td class="num">${fmt(o.total)} ${cur()}</td>
-    <td>${statusSelect(o)}</td>
-    <td><div class="acts"><button class="small-btn" data-odetail="${esc(o.id)}">${t('o_details')}</button><button class="small-btn danger" data-odel="${esc(o.id)}" data-armed="0">${t('o_delete')}</button></div></td>
-  </tr>`).join('');
+  /* data-l gives each cell its label; on a phone the table turns into one card per order */
+  $('#orderRows').innerHTML = rows.map(o => { const acc = accOf(o); return `<tr>
+    <td class="num" data-l="${t('o_id')}">${esc(o.id)}</td>
+    <td data-l="${t('o_cust')}">${esc(o.name)}${acc ? `<div class="acc-sub">${esc(acc.name)} · <span class="num">${esc(acc.email)}</span></div>` : ''}</td>
+    <td class="num" data-l="${t('o_phone')}">${esc(o.phone)}</td>
+    <td data-l="${t('o_date')}">${dateStr(o.date)}</td>
+    <td class="num" data-l="${t('o_total')}">${fmt(o.total)} ${cur()}</td>
+    <td class="od-st" data-l="${t('o_status')}">${statusSelect(o)}</td>
+    <td class="od-acts" data-l="${t('o_actions')}"><div class="acts"><button class="small-btn" data-odetail="${esc(o.id)}">${t('o_details')}</button><button class="small-btn danger" data-odel="${esc(o.id)}" data-armed="0">${t('o_delete')}</button></div></td>
+  </tr>`; }).join('');
   $('#oEmpty').hidden = rows.length > 0;
 }
 function openDetail(id){
   const o = ORDERS.find(x => x.id === id);
   if(!o) return;
+  ACCOUNTS = Auth.list();
+  const acc = accOf(o);
   $('#odBody').innerHTML = `
     <div class="od-head"><h2 id="odTitle">${esc(o.id)}</h2><span class="pill st-${o.status}">${statusLabel(o.status)}</span></div>
     <dl class="dl">
       <dt>${t('o_cust')}</dt><dd>${esc(o.name)}</dd>
+      ${acc ? `<dt>${t('o_account')}</dt><dd>${esc(acc.name)} · <span class="num">${esc(acc.email)}</span></dd>` : ''}
       <dt>${t('o_phone')}</dt><dd class="num">${esc(o.phone)}</dd>
       <dt>${t('o_addr')}</dt><dd>${esc(o.address)}</dd>
       <dt>${t('o_date')}</dt><dd>${dateStr(o.date)}</dd>
@@ -2014,8 +2503,8 @@ function openDetail(id){
     <h3 style="font-size:1.1rem">${t('o_items')}</h3>
     <ul class="lines">${o.items.map(i => `<li><span>${esc(S.lang === 'ar' ? i.ar : i.en)} · ${i.size} ${t('ml')} × ${i.qty}</span><b>${fmt(i.unit * i.qty)} ${cur()}</b></li>`).join('')}</ul>
     <p class="sumline"><span>${t('o_sum')}</span><b>${fmt(o.total)} ${cur()}</b></p>
-    <label class="field"><span>${t('o_status')}</span>${statusSelect(o)}</label>
-    <div class="acts"><button class="btn btn-line" data-close>${t('o_close')}</button></div>`;
+    <label class="field od-status"><span>${t('o_status')}</span>${statusSelect(o)}</label>
+    <div class="acts od-foot"><button class="btn btn-line" data-close>${t('o_close')}</button></div>`;
   openModal('#orderModal');
 }
 /* Admin product list: one card per product, so it works on a phone. */
@@ -2097,7 +2586,9 @@ function afterProductChange(msg){
 
 /* Routing: #admin shows the admin screen, anything else shows the shop */
 function route(){
-  const isAdmin = window.location.hash === '#admin';
+  const hash = window.location.hash;
+  const isAdmin = hash === '#admin';
+  const wasAdmin = document.body.classList.contains('is-admin');
   $('#site').hidden = isAdmin;
   $('#admin').hidden = !isAdmin;
   document.body.classList.toggle('is-admin', isAdmin);
@@ -2105,10 +2596,35 @@ function route(){
   if(isAdmin){
     renderAdmin();
     window.scrollTo({top:0, behavior:'auto'});
-  } else {
-    setTimeout(() => window.scrollTo({top:0, behavior:'auto'}), 0);
+    return;
+  }
+  /* A section link (#contact, #shop...) scrolls once to that section and is not reset to the top */
+  const id = hash.slice(1);
+  const target = id && id !== 'top' ? document.getElementById(id) : null;
+  if(target){
+    target.scrollIntoView({block:'start', behavior:'auto'});
+  } else if(wasAdmin || !hash || hash === '#top'){
+    window.scrollTo({top:0, behavior:'auto'});
   }
 }
+
+/* Customers tab: one row per saved account, most orders first. Order counts include every status. */
+function renderCustomers(){
+  ACCOUNTS = Auth.list();
+  const count = {};
+  ORDERS.forEach(o => { if(o.uid) count[o.uid] = (count[o.uid] || 0) + 1; });
+  const rows = ACCOUNTS.map(a => ({ a, n: count[a.id] || 0 }))
+    .sort((x, y) => y.n - x.n || x.a.name.localeCompare(y.a.name));
+  $('#custRows').innerHTML = rows.map(({ a, n }) => `<tr>
+    <td data-l="${t('cu_name')}">${esc(a.name)}</td>
+    <td class="num" data-l="${t('cu_phone')}">${esc(a.phone)}</td>
+    <td class="num" data-l="${t('cu_email')}">${esc(a.email)}</td>
+    <td class="num" data-l="${t('cu_orders')}">${n}</td>
+  </tr>`).join('');
+  $('#cuEmpty').hidden = rows.length > 0;
+}
+/* The account behind an order, or null for guest orders. */
+function accOf(o){ return o.uid ? ACCOUNTS.find(a => a.id === o.uid) || null : null; }
 
 /* Language */
 function applyI18n(){
@@ -2135,6 +2651,8 @@ function setLang(l){
   renderSound();
   if($('#qv').classList.contains('open')) renderQV();
   if(!$('#admin').hidden) renderAdmin();
+  paintAcct();
+  if(isOpen('#ordersModal')) renderMyOrders();
 }
 
 /* Events */
@@ -2142,7 +2660,23 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button, a, [data-close]');
   if(!el) return;
   if(el.hasAttribute('data-lang-toggle')){ setLang(S.lang === 'ar' ? 'en' : 'ar'); return; }
-  if(el.hasAttribute('data-close')){ closeAll(); return; }
+  if(el.hasAttribute('data-close')){
+    /* Closing an account sheet closes only that sheet, so a checkout opened underneath stays as it was. */
+    const host = el.closest('.modal');
+    if(host && ['acct','ordersModal','profileModal'].includes(host.id)){ closeModal('#' + host.id); return; }
+    closeAll(); return;
+  }
+  if(el.id === 'acctBtn'){ if(ME) toggleMenu(); else openAuth('login'); return; }
+  if(el.dataset.acct){
+    if(el.dataset.acct === 'orders') openMyOrders();
+    else if(el.dataset.acct === 'profile') openProfile();
+    else if(el.dataset.acct === 'logout'){ toggleMenu(false); logout(); }
+    return;
+  }
+  if(el.dataset.authTab){ setAuthTab(el.dataset.authTab); return; }
+  if(el.dataset.pw){ togglePw(el.dataset.pw, el); return; }
+  if(el.dataset.authOpen){ openAuth(el.dataset.authOpen); return; }
+  if(el.dataset.shopGo !== undefined){ closeAll(); setTimeout(() => $('#shop').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}), 60); return; }
   if(el.hasAttribute('data-sound')){ toggleSound(); return; }
   if(el.dataset.qv){ openQV(el.dataset.qv); return; }
   if(el.dataset.add){ addCart(el.dataset.add, +(el.dataset.size || 50), 1); return; }
@@ -2443,6 +2977,15 @@ function pauseOffscreenInit(){
 function init(){
   loadProducts();
   loadOrders();
+  refreshMe();
+  /* Account forms. Each handler validates first and only then talks to Auth. */
+  $('#loginForm').addEventListener('submit', submitLogin);
+  $('#signForm').addEventListener('submit', submitSignUp);
+  $('#profForm').addEventListener('submit', saveProfile);
+  $('#pwForm').addEventListener('submit', savePassword);
+  /* Tapping anywhere outside the account menu closes it. */
+  document.addEventListener('click', e => { if(!e.target.closest('.acct-wrap')) toggleMenu(false); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') toggleMenu(false); });
   SOUND.on = store.get(SOUND_KEY) !== 'off';
   ambInit();
   setLang('ar');
@@ -2461,6 +3004,13 @@ function init(){
      and redraw what is on screen. This keeps tabs on the same browser in step; it is not
      a substitute for a server-side stock decrement across devices. */
   window.addEventListener('storage', e => {
+    /* Accounts or the signed-in session changed in another tab: redraw the header, menu and open sheets. */
+    if(e.key === 'mp_users' || e.key === 'mp_session'){
+      refreshMe();
+      if(isOpen('#ordersModal')) renderMyOrders();
+      if(!$('#admin').hidden && A.authed) renderAdmin();
+      return;
+    }
     if(e.key && e.key !== 'mp_products' && e.key !== 'mp_orders') return;
     loadProducts();
     loadOrders();
