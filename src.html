@@ -643,6 +643,22 @@ html[lang="en"] .banner-tag{font-weight:700;font-style:italic}
 .tag-low{display:inline-block;background:#fde7c2;color:#6f4300;border-radius:999px;padding:3px 10px;font-size:.82rem;font-weight:700}
 .tag-low.out{background:#f6d5d1;color:#8a1f16}
 
+/* Nav polish: focus rings, the active-section marker, press feedback, and account button alignment */
+.acct-name:empty{display:none}
+.hdr :focus-visible,.mbar :focus-visible,.brand:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+.nav a::after{height:2px;border-radius:2px}
+.nav a[aria-current="location"]{color:var(--brown)}
+.nav a[aria-current="location"]::after{transform:scaleX(1)}
+.hdr.is-dark .nav a[aria-current="location"]{color:var(--gold-soft)}
+.mbar a::before,.mbar button::before{content:"";position:absolute;top:0;left:50%;width:28px;height:3px;margin-inline-start:-14px;border-radius:0 0 3px 3px;background:var(--gold);transform:scaleX(0);transition:transform .3s var(--ease)}
+.mbar a[aria-current="location"]{color:var(--brown)}
+.mbar a[aria-current="location"]::before{transform:scaleX(1)}
+.mbar.is-dark a[aria-current="location"]{color:var(--gold-soft)}
+.mbar .count{box-shadow:0 0 0 2px var(--cream)}
+.mbar.is-dark .count{box-shadow:0 0 0 2px #2c0f07}
+.icon-btn{transition:background-color .2s ease,transform .15s ease}
+.icon-btn:active,.mbar a:active,.mbar button:active,.nav a:active{transform:scale(.96)}
+
 /* Accounts: header button and menu, sign-in sheet, order and profile pages */
 .acct-wrap{position:relative}
 .acct-btn.in{width:auto;min-width:44px;border-radius:999px;padding:0 4px;gap:8px;display:flex;align-items:center}
@@ -3033,6 +3049,23 @@ function toneInit(){
   paint();
 }
 
+/* Header and phone bottom bar: mark the section the reader is on (shop, about, contact) with aria-current so the matching link shows as active. */
+function navSpyInit(){
+  if(!('IntersectionObserver' in window)) return;
+  const ids = ['shop', 'about', 'contact'];
+  const links = $$('.hdr .nav a[href^="#"], .mbar a[href^="#"]');
+  const seen = new Set();
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if(en.isIntersecting) seen.add(en.target.id); else seen.delete(en.target.id); });
+    const cur = ids.find(id => seen.has(id)) || '';
+    links.forEach(a => {
+      if(cur && a.getAttribute('href') === '#' + cur) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  ids.forEach(id => { const el = document.getElementById(id); if(el) io.observe(el); });
+}
+
 /* Endless loops (hero strip and photo, ticker) pause while off screen and run again when back in view. */
 function pauseOffscreenInit(){
   if(!('IntersectionObserver' in window)) return;
@@ -3065,6 +3098,7 @@ function init(){
   bannerFx();
   revealInit();
   toneInit();
+  navSpyInit();
   pauseOffscreenInit();
   setTimeout(() => $('#intro').classList.add('gone'), reduce ? 0 : 1300);
   route();
