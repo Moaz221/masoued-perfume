@@ -3606,6 +3606,11 @@ function init(){
     await syncProducts();
     await syncOrders();
     if(SB.session) await Auth.syncList();
+    /* Reloading the admin page should not ask for the password again: if the session belongs to an admin,
+       the panel opens straight away. */
+    if(window.location.hash === '#admin' && SB.session && !A.authed){
+      if(await isAdminUser()){ A.authed = true; renderAdmin(); }
+    }
     if(isOpen('#co')) prefillCheckout();
   })();
   /* Another tab changed the demo data: reload it, cut any cart line that no longer fits,
