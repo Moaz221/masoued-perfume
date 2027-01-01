@@ -507,6 +507,13 @@ legend,.f-label{font-weight:700;font-size:.9rem;color:var(--brown-deep);padding:
 .small-btn:hover{border-color:var(--gold)}
 .small-btn.danger{color:var(--bad);border-color:#e6c3bc}
 .adm-top .small-btn{background:transparent;color:#f6ead2;border-color:rgba(227,194,122,.5)}
+.pimg-box{display:flex;gap:12px;align-items:center;margin:10px 0 14px}
+.pimg-prev{width:84px;height:104px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fffdf7;flex:none}
+.pimg-prev img{width:100%;height:100%;object-fit:cover}
+.pimg-prev span{font-size:.72rem;color:var(--muted);text-align:center;padding:4px}
+.pimg-acts{display:flex;flex-direction:column;gap:8px}
+.file-btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.bimg{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
 .demo-bar{background:#fbf3df;border:1px solid var(--gold);border-radius:6px;padding:12px 16px;font-size:.92rem;color:var(--brown-deep);margin-bottom:22px}
 .gate{max-width:420px;margin:30px auto;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:28px;display:grid;gap:14px}
 .gate h2{font-size:1.5rem;color:var(--brown-deep)}
@@ -1576,13 +1583,14 @@ const SB = {
   async req(path, opt){
     opt = opt || {};
     const headers = { apikey: SB.key };
-    if(opt.body !== undefined) headers['Content-Type'] = 'application/json';
+    if(opt.body !== undefined && !opt.blob) headers['Content-Type'] = 'application/json';
+    if(opt.blob && opt.type) headers['Content-Type'] = opt.type;
     if(opt.prefer) headers['Prefer'] = opt.prefer;
     const tok = SB.session && SB.session.access_token;
     if(tok) headers.Authorization = 'Bearer ' + tok;
     const res = await fetch(SB.url + path, {
       method: opt.method || 'GET', headers,
-      body: opt.body === undefined ? undefined : JSON.stringify(opt.body)
+      body: opt.blob ? opt.body : (opt.body === undefined ? undefined : JSON.stringify(opt.body))
     });
     const txt = await res.text();
     let data = null;
@@ -1613,6 +1621,7 @@ const rowToProduct = r => ({
   sold: r.sold || 0, c: [r.c1 || '#6a2411', r.c2 || '#260c05'],
   n: [r.notes_ar || '', r.notes_en || ''],
   isNew: !!r.is_new, pin: !!r.pinned,
+  photo: r.photo || '',
   offer: r.offer_after ? { on: true, after: r.offer_after } : null
 });
 const productToRow = p => ({
@@ -1622,7 +1631,8 @@ const productToRow = p => ({
   stock50: Math.max(0, p.stock[50] | 0), stock100: Math.max(0, p.stock[100] | 0),
   sold: p.sold | 0, c1: p.c[0], c2: p.c[1],
   notes_ar: p.n[0] || '', notes_en: p.n[1] || '',
-  is_new: !!p.isNew, pinned: !!p.pin, active: true
+  is_new: !!p.isNew, pinned: !!p.pin, active: true,
+  photo: p.photo || null
 });
 const rowToOrder = r => ({
   id: r.code, code: r.code, dbId: r.id, name: r.name, phone: r.phone, address: r.address,
@@ -1859,7 +1869,15 @@ Object.assign(T.ar, {
   p_code:'الكود',
   p_notes_ar:'الوصف بالعربي (بيظهر مع العطر)',
   p_notes_en:'الوصف بالإنجليزي',
-  p_disc:'خصم %'
+  p_disc:'خصم %',
+  p_no_img:'من غير صورة',
+  p_img_upload:'ارفع صورة',
+  p_img_del:'شيل الصورة',
+  p_img_busy:'جاري ضغط الصورة ورفعها…',
+  p_img_saved:'الصورة اتحفظت',
+  p_img_fail:'مش قادر أرفع الصورة. جرّب صورة تانية.',
+  p_img_bad:'الملف ده مش صورة',
+  p_img_big:'الصورة كبيرة أوي بعد الضغط'
 });
 Object.assign(T.en, {
   co_note:'Your order goes straight to the shop. We call the number you wrote to confirm shipping.',
@@ -1897,7 +1915,15 @@ Object.assign(T.en, {
   p_code:'Code',
   p_notes_ar:'Arabic description (shown with the perfume)',
   p_notes_en:'English description',
-  p_disc:'Discount %'
+  p_disc:'Discount %',
+  p_no_img:'No image',
+  p_img_upload:'Upload image',
+  p_img_del:'Remove image',
+  p_img_busy:'Compressing and uploading…',
+  p_img_saved:'Image saved',
+  p_img_fail:'Could not upload the image. Try another one.',
+  p_img_bad:'That file is not an image',
+  p_img_big:'The image is still too large'
 });
 
 const L = () => T[S.lang];
@@ -1975,7 +2001,7 @@ function card(p, i){
   <button class="media" data-qv="${p.id}" aria-label="${t('quick')}: ${esc(nm(p))}">
     ${p.isNew ? `<span class="badge b-new">${t('new')}</span>` : ''}
     ${off ? `<span class="badge b2">${t('sale')} -${offerPct(p)}%</span>` : ''}
-    <span class="bwrap">${bottle(p)}</span>
+    <span class="bwrap">${p.photo ? `<img class="bimg" src="${esc(p.photo)}" alt="${esc(nm(p))}" loading="lazy" decoding="async">` : bottle(p)}</span>
     <span class="qv-pill">${t('quick')}</span>
   </button>
   <div class="cbody">
@@ -2094,7 +2120,7 @@ function renderQV(){
   const p = BY[S.qv];
   if(!p) return;
   $('#qvCard').style.setProperty('--tint', p.c[0]);
-  $('#qvMedia').innerHTML = bottle(p);
+  $('#qvMedia').innerHTML = p.photo ? `<img class="bimg" src="${esc(p.photo)}" alt="${esc(nm(p))}">` : bottle(p);
   $('#qvMeta').textContent = `${genName(p.g)} · ${famName(p.fam)}`;
   $('#qvName').textContent = nm(p);
   $('#qvNotes').textContent = notes(p);
@@ -2854,6 +2880,60 @@ function openDetail(id){
     <div class="acts od-foot"><button class="btn btn-line" data-close>${t('o_close')}</button></div>`;
   openModal('#orderModal');
 }
+/* Photos: the picture is shrunk in the browser before it is uploaded, so a phone photo of 4 MB does not
+   cost the shop its storage. The file lives in the project's public bucket; the row keeps only its address. */
+function shrinkImage(file, maxSide, quality){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fffdf7'; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        c.toBlob(b => { URL.revokeObjectURL(url); b ? resolve(b) : reject(new Error('no_blob')); }, 'image/jpeg', quality);
+      } catch(e){ URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad_image')); };
+    img.src = url;
+  });
+}
+function imagePathOf(url){
+  const marker = '/object/public/product-images/';
+  const i = String(url || '').indexOf(marker);
+  return i < 0 ? '' : String(url).slice(i + marker.length);
+}
+async function uploadProductImage(id, file){
+  const p = BY[id];
+  if(!p) return;
+  if(!file || !/^image\//.test(file.type || '')){ toast(t('p_img_bad')); return; }
+  toast(t('p_img_busy'));
+  try {
+    const blob = await shrinkImage(file, 1200, 0.82);
+    if(blob.size > 2 * 1024 * 1024){ toast(t('p_img_big')); return; }
+    const path = id + '-' + Date.now().toString(36) + '.jpg';
+    await SB.req('/storage/v1/object/product-images/' + path, { method:'POST', body:blob, blob:true, type:'image/jpeg' });
+    const url = SB.url + '/storage/v1/object/public/product-images/' + path;
+    const old = p.photo;
+    p.photo = url;
+    saveProducts();
+    afterProductChange(t('p_img_saved'));
+    if(old) deleteProductImage(old, true);
+  } catch(e){
+    toast(t('p_img_fail'));
+  }
+}
+async function deleteProductImage(url, quiet){
+  const path = imagePathOf(url);
+  if(!path) return;
+  try { await SB.req('/storage/v1/object/product-images/' + encodeURIComponent(path), { method:'DELETE' }); }
+  catch(e){ if(!quiet) toast(t('p_img_fail')); }
+}
+
 /* Sales: what actually left the shelf. Cancelled orders are left out of every number. */
 function renderSales(){
   const live = ORDERS.filter(o => o.status !== 'cancelled');
@@ -2916,6 +2996,13 @@ function renderProducts(){
     <label class="field"><span>${t('p_p100')}</span><input type="number" min="1" inputmode="numeric" data-pprice="${p.id}" data-idx="1" value="${p.p[1]}"></label>
     <label class="field"><span>${t('p_stock50')}</span><input type="number" min="0" inputmode="numeric" data-pstock="${p.id}" data-idx="0" value="${s50}"></label>
     <label class="field"><span>${t('p_stock100')}</span><input type="number" min="0" inputmode="numeric" data-pstock="${p.id}" data-idx="1" value="${s100}"></label>
+  </div>
+  <div class="pimg-box">
+    <div class="pimg-prev">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : `<span>${t('p_no_img')}</span>`}</div>
+    <div class="pimg-acts">
+      <label class="small-btn file-btn">${t('p_img_upload')}<input type="file" accept="image/jpeg,image/png,image/webp" data-pimg="${p.id}" hidden></label>
+      ${p.photo ? `<button class="small-btn danger" data-pimgdel="${p.id}">${t('p_img_del')}</button>` : ''}
+    </div>
   </div>
   <div class="pcard-grid">
     <label class="field"><span>${t('p_notes_ar')}</span><input type="text" data-pnotes="${p.id}" data-key="ar" value="${esc(p.n[0] || '')}"></label>
@@ -3176,6 +3263,21 @@ document.addEventListener('click', e => {
     return;
   }
   if(el.id === 'pAdd'){ addProduct(); return; }
+  if(el.dataset.pimgdel){
+    const id = el.dataset.pimgdel, p = BY[id];
+    if(!p) return;
+    if(el.dataset.armed !== '1'){
+      el.dataset.armed = '1'; el.textContent = t('o_confirm');
+      setTimeout(() => { if(el.isConnected){ el.dataset.armed = '0'; el.textContent = t('p_img_del'); } }, 4000);
+      return;
+    }
+    const old = p.photo;
+    p.photo = '';
+    saveProducts();
+    afterProductChange(t('p_deleted'));
+    if(old) deleteProductImage(old, false);
+    return;
+  }
   if(el.id === 'pReset'){
     PRODUCTS = cloneDefaults();
     saveProducts();
@@ -3315,6 +3417,14 @@ document.addEventListener('change', e => {
     return;
   }
   if(el.id === 'ofilter'){ A.status = el.value; renderOrders(); return; }
+});
+
+document.addEventListener('change', e => {
+  const el = e.target;
+  if(el.dataset && el.dataset.pimg && el.files && el.files[0]){
+    uploadProductImage(el.dataset.pimg, el.files[0]);
+    el.value = '';
+  }
 });
 
 document.addEventListener('input', e => {
