@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /#admin
+
+Sitemap: https://moaz221.github.io/masoued-perfume/sitemap.xml

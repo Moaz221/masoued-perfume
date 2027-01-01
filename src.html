@@ -1961,6 +1961,7 @@ function render(){
   $('#empty').hidden = a.length > 0;
   $('#count').textContent = S.lang === 'ar' ? `${a.length} عطر` : `${a.length} fragrances`;
   $('#pager').innerHTML = pages > 1 ? pagerHTML(pages) : '';
+  renderStructuredData();
 }
 
 function swapTo(fn){
@@ -1992,7 +1993,9 @@ function reelRender(){
      The hidden copy is only there for the loop, so screen readers skip it. */
   const row = list => {
     const half = list.map((p, i) => frame(p, i % n)).join('');
-    const hidden = half.replace(/<figure /g, '<figure aria-hidden="true" ');
+    /* The loop copy is drawn again rather than copied: copying the markup would repeat every gradient id
+       inside the SVG bottles, and two elements with the same id make the browser pick one at random. */
+    const hidden = list.map((p, i) => frame(p, i % n).replace('<figure ', '<figure aria-hidden="true" ')).join('');
     return half + hidden;
   };
   $('#reel').innerHTML = row(pool);
@@ -2926,6 +2929,39 @@ function renderCustomers(){
 function accOf(o){ return o.uid ? ACCOUNTS.find(a => a.id === o.uid) || null : null; }
 
 /* Language */
+/* Structured data: one Product per perfume, so a search result can show the name, the price and the stock.
+   It is written from the same catalogue the page shows, so it cannot drift from the shop. */
+function renderStructuredData(){
+  const base = 'https://moaz221.github.io/masoued-perfume/';
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Masoud Perfume',
+    itemListElement: PRODUCTS.filter(p => stockOf(p, 50) + stockOf(p, 100) > 0).map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'Product',
+        name: nm(p),
+        description: notes(p),
+        sku: p.id,
+        brand: { '@type': 'Brand', name: 'Masoud Perfume' },
+        category: famName(p.fam),
+        offers: {
+          '@type': 'Offer',
+          priceCurrency: 'EGP',
+          price: priceOf(p, 50),
+          availability: 'https://schema.org/InStock',
+          url: base + '#p/' + encodeURIComponent(p.id)
+        }
+      }
+    }))
+  };
+  let el = document.getElementById('ld-json');
+  if(!el){ el = document.createElement('script'); el.type = 'application/ld+json'; el.id = 'ld-json'; document.head.appendChild(el); }
+  el.textContent = JSON.stringify(data);
+}
+
 function applyI18n(){
   $$('[data-i18n]').forEach(el => { const v = T[S.lang][el.dataset.i18n]; if(typeof v === 'string') el.innerHTML = v; });
   $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', T[S.lang][el.dataset.i18nAria]));
