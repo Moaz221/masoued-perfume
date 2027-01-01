@@ -1225,10 +1225,13 @@ html[lang="en"] .foot h3{font-family:var(--font-en);font-style:italic}
     <div class="demo-bar" data-i18n="adm_demo">عرض تجريبي.</div>
 
     <section class="gate" id="gate" hidden aria-labelledby="gateTitle">
-      <h2 id="gateTitle" data-i18n="adm_pin_t">ادخل الرقم السري</h2>
-      <p class="small" data-i18n="adm_pin_hint">الدخول للإدارة محتاج الرقم السري.</p>
-      <label class="field"><span class="sr" data-i18n="adm_pin_ph">الرقم السري</span>
-        <input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" data-i18n-ph="adm_pin_ph" placeholder="الرقم السري">
+      <h2 id="gateTitle" data-i18n="adm_pin_t">دخول الإدارة</h2>
+      <p class="small" data-i18n="adm_pin_hint">لوحة الإدارة بحساب الأدمن.</p>
+      <label class="field"><span data-i18n="adm_mail">البريد الإلكتروني</span>
+        <input id="admMail" type="email" autocomplete="username" placeholder="you@example.com">
+      </label>
+      <label class="field"><span data-i18n="adm_pw">كلمة السر</span>
+        <input id="pin" type="password" autocomplete="current-password" data-i18n-ph="adm_pw" placeholder="كلمة السر">
       </label>
       <p class="err" id="pinErr" role="alert"></p>
       <div><button class="btn btn-brown" id="pinBtn" data-i18n="adm_pin_btn">دخول</button></div>
@@ -1509,7 +1512,8 @@ const REEL_IDS = ['golden-oud','rose-ember','sahara-amber','cedar-smoke','dew-ro
 const PER = 8, FREE_SHIP = 1500;
 /* Owner WhatsApp number: digits only, with the country code (for example 201012345678). Empty for now, so the
    send-on-WhatsApp button stays hidden until the owner gives the number. */
-const OWNER_WHATSAPP = '';
+let OWNER_WHATSAPP = '';
+let FREE_SHIP_AMT = FREE_SHIP;
 const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Storage: the browser's localStorage when it is allowed, otherwise memory for this visit only. */
@@ -1530,6 +1534,148 @@ function reindex(){
 }
 /* One product in the current shape. Older saved products had a struck-through `old` price: that price becomes
    the product's own (before-discount) price and today's price becomes the offer. */
+
+/* ---------------- Cloud (Supabase) ----------------
+   Products, orders and accounts live in the database, not in this browser.
+   The key below is the project's publishable key: it is safe in the page because every table is
+   protected by row level security. Prices and stock are decided by the database, never here. */
+const SB = {
+  url: 'https://owzyfdzywwjzrwlndjiv.supabase.co',
+  key: 'sb_publishable_B5io8Dlds3ps0KmF_-pRKA_uyr6-kRp',
+  session: null,
+  async req(path, opt){
+    opt = opt || {};
+    const headers = { apikey: SB.key };
+    if(opt.body !== undefined) headers['Content-Type'] = 'application/json';
+    if(opt.prefer) headers['Prefer'] = opt.prefer;
+    const tok = SB.session && SB.session.access_token;
+    if(tok) headers.Authorization = 'Bearer ' + tok;
+    const res = await fetch(SB.url + path, {
+      method: opt.method || 'GET', headers,
+      body: opt.body === undefined ? undefined : JSON.stringify(opt.body)
+    });
+    const txt = await res.text();
+    let data = null;
+    try { data = txt ? JSON.parse(txt) : null; } catch(e){ data = txt; }
+    if(!res.ok){
+      const msg = (data && (data.message || data.msg || data.error_description || data.error)) || ('http_' + res.status);
+      const err = new Error(String(msg)); err.status = res.status; err.data = data; throw err;
+    }
+    return data;
+  },
+  saveSession(s){ SB.session = s || null; if(s) writeJSON('mp_sb', s); else store.set('mp_sb',''); },
+  loadSession(){
+    const s = readJSON('mp_sb', null);
+    SB.session = (s && s.access_token && s.refresh_token) ? s : null;
+    return SB.session;
+  },
+  async refresh(){
+    const s = SB.session;
+    if(!s || !s.refresh_token) return null;
+    try { const d = await SB.req('/auth/v1/token?grant_type=refresh_token', { method:'POST', body:{ refresh_token: s.refresh_token } }); SB.saveSession(d); return d; }
+    catch(e){ SB.saveSession(null); return null; }
+  }
+};
+
+const rowToProduct = r => ({
+  id: r.id, ar: r.ar, en: r.en, fam: r.fam, g: r.g,
+  p: [r.p50, r.p100], stock: { 50: r.stock50, 100: r.stock100 },
+  sold: r.sold || 0, c: [r.c1 || '#6a2411', r.c2 || '#260c05'],
+  n: [r.notes_ar || '', r.notes_en || ''],
+  isNew: !!r.is_new, pin: !!r.pinned,
+  offer: r.offer_after ? { on: true, after: r.offer_after } : null
+});
+const productToRow = p => ({
+  id: p.id, ar: p.ar, en: p.en, fam: p.fam, g: p.g,
+  p50: p.p[0], p100: p.p[1],
+  offer_after: (p.offer && p.offer.on) ? p.offer.after : null,
+  stock50: Math.max(0, p.stock[50] | 0), stock100: Math.max(0, p.stock[100] | 0),
+  sold: p.sold | 0, c1: p.c[0], c2: p.c[1],
+  notes_ar: p.n[0] || '', notes_en: p.n[1] || '',
+  is_new: !!p.isNew, pinned: !!p.pin, active: true
+});
+const rowToOrder = r => ({
+  id: r.code, code: r.code, dbId: r.id, name: r.name, phone: r.phone, address: r.address,
+  notes: r.notes || '', items: r.items || [], total: r.total,
+  date: r.created_at, status: r.status, uid: r.user_id || null
+});
+
+/* The catalogue: the database is the truth, the browser keeps a copy so the shop still opens offline. */
+async function syncProducts(){
+  try {
+    const rows = await SB.req('/rest/v1/products?select=*&order=sort.asc');
+    if(Array.isArray(rows) && rows.length){
+      PRODUCTS = rows.map(rowToProduct);
+      reindex();
+      writeJSON('mp_products', PRODUCTS);
+      const notes = clampCart();
+      if(notes.length) toast(notes.join(' · '));
+      render(); reelRender(); updateCart(false);
+      if(window.location.hash === '#admin' && A.authed) renderAdmin();
+      if(S.qv) renderQV();
+    }
+  } catch(e){ /* offline or paused project: the saved catalogue keeps the shop working */ }
+}
+async function cloudSaveProduct(p){
+  try {
+    await SB.req('/rest/v1/products?on_conflict=id', { method:'POST', body:[productToRow(p)],
+      prefer:'resolution=merge-duplicates,return=minimal' });
+  } catch(e){ toast(t('cloud_fail')); }
+}
+async function cloudSaveAll(){
+  try {
+    await SB.req('/rest/v1/products?on_conflict=id', { method:'POST', body:PRODUCTS.map(productToRow),
+      prefer:'resolution=merge-duplicates,return=minimal' });
+  } catch(e){ toast(t('cloud_fail')); }
+}
+async function cloudDeleteProduct(id){
+  try { await SB.req('/rest/v1/products?id=eq.' + encodeURIComponent(id), { method:'DELETE', prefer:'return=minimal' }); }
+  catch(e){ toast(t('cloud_fail')); }
+}
+async function syncOrders(){
+  if(!SB.session) return;
+  try {
+    const rows = await SB.req('/rest/v1/orders?select=*&order=created_at.desc&limit=500');
+    ORDERS = (rows || []).map(rowToOrder);
+    writeJSON('mp_orders', ORDERS);
+    if(window.location.hash === '#admin' && A.authed) renderAdmin();
+    if(isOpen('#ordersModal')) renderMyOrders();
+  } catch(e){}
+}
+async function cloudSetStatus(o, status){
+  if(!o || !o.dbId) return false;
+  try {
+    await SB.req('/rest/v1/orders?id=eq.' + encodeURIComponent(o.dbId), { method:'PATCH', body:{ status: status }, prefer:'return=minimal' });
+    return true;
+  } catch(e){ toast(t('cloud_fail')); return false; }
+}
+async function cloudDeleteOrder(o){
+  if(!o || !o.dbId) return false;
+  try {
+    await SB.req('/rest/v1/orders?id=eq.' + encodeURIComponent(o.dbId), { method:'DELETE', prefer:'return=minimal' });
+    return true;
+  } catch(e){ toast(t('cloud_fail')); return false; }
+}
+async function syncSettings(){
+  try {
+    const rows = await SB.req('/rest/v1/settings?select=key,value');
+    (rows || []).forEach(r => {
+      if(r.key === 'owner_whatsapp') OWNER_WHATSAPP = String(r.value || '').replace(/[^0-9]/g,'');
+      if(r.key === 'free_ship') FREE_SHIP_AMT = Math.max(0, parseInt(r.value, 10) || 0);
+    });
+  } catch(e){}
+}
+function cloudErrorText(e){
+  const m = String((e && e.message) || '');
+  if(m.indexOf('out_of_stock') === 0){ const id = m.split(':')[1]; const p = BY[id]; return t('stock_out').replace('{x}', p ? nm(p) : id); }
+  if(m === 'phone_bad') return t('co_phone_bad');
+  if(m === 'name_required') return t('co_name_req');
+  if(m === 'address_required') return t('co_addr_req');
+  if(m === 'too_many_orders') return t('too_many');
+  if(m === 'item_missing') return t('stock_changed');
+  return t('co_fail');
+}
+
 function normalize(p){
   if(p.old && !p.offer){
     const before = p.old, after = p.p[0];
@@ -1585,7 +1731,7 @@ function refreshBuyers(){
 function isBest(p){ return !!p.pin || (BUYERS[p.id] || 0) >= 2; }
 function bestRank(p){ return (p.pin ? 100000 : 0) + (BUYERS[p.id] || 0); }
 function viewCounts(){ return { offers: PRODUCTS.filter(offerOn).length, best: PRODUCTS.filter(isBest).length }; }
-function saveProducts(){ writeJSON('mp_products', PRODUCTS); reindex(); }
+function saveProducts(){ writeJSON('mp_products', PRODUCTS); reindex(); cloudSaveAll(); }
 function loadOrders(){ const o = readJSON('mp_orders', []); ORDERS = Array.isArray(o) ? o : []; }
 function saveOrders(){ writeJSON('mp_orders', ORDERS); }
 
@@ -1647,6 +1793,45 @@ const S = { lang:'ar', gender:'all', fams:new Set(), max:2400, q:'', sort:'featu
 const A = { authed:false, tab:'orders', q:'', status:'all' };
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
+Object.assign(T.ar, {
+  co_note:'الطلب بيبعت للمحل على طول، وهنكلمك على الرقم اللي كتبته لتأكيد الشحن.',
+  co_sending:'جاري الإرسال…',
+  co_fail:'مش عارفين نسجل الطلب دلوقتي. جرّب تاني بعد شوية.',
+  stock_out:'خلص من المخزون: {x}. شيله من السلة وجرّب تاني.',
+  too_many:'طلبات كتير على نفس الرقم. جرّب بعد شوية.',
+  adm_pin_t:'دخول الإدارة',
+  adm_pin_hint:'لوحة الإدارة بحساب الأدمن.',
+  adm_pin_bad:'الإيميل أو كلمة السر غلط',
+  adm_fill:'اكتب الإيميل وكلمة السر',
+  adm_mail:'البريد الإلكتروني',
+  adm_pw:'كلمة السر',
+  adm_not_admin:'الحساب ده مش أدمن المتجر.',
+  cloud_fail:'مش قادر أوصل للسيرفر — التعديل اتحفظ على الجهاز بس.',
+  acct_err_too_many:'محاولات كتير. استنى دقيقة وجرّب تاني.',
+  acct_err_network:'مشكلة في الاتصال. جرّب تاني.',
+  acct_err_confirm_email:'الحساب اتعمل. افتح الإيميل وأكد الحساب بعدين سجّل دخول.',
+  acct_ph_hint:'بريدك الإلكتروني أو رقم الهاتف'
+});
+Object.assign(T.en, {
+  co_note:'Your order goes straight to the shop. We call the number you wrote to confirm shipping.',
+  co_sending:'Sending…',
+  co_fail:'We could not save the order just now. Try again in a moment.',
+  stock_out:'Sold out: {x}. Remove it from the cart and try again.',
+  too_many:'Too many orders from this number. Try again later.',
+  adm_pin_t:'Admin sign in',
+  adm_pin_hint:'The admin panel uses the admin account.',
+  adm_pin_bad:'Wrong email or password',
+  adm_fill:'Enter the email and the password',
+  adm_mail:'Email',
+  adm_pw:'Password',
+  adm_not_admin:'This account is not a store admin.',
+  cloud_fail:'Could not reach the server — the change is saved on this device only.',
+  acct_err_too_many:'Too many attempts. Wait a minute and try again.',
+  acct_err_network:'Connection problem. Try again.',
+  acct_err_confirm_email:'Account created. Confirm the email, then sign in.',
+  acct_ph_hint:'Your email or phone number'
+});
+
 const L = () => T[S.lang];
 const t = k => T[S.lang][k];
 const nm = p => S.lang === 'ar' ? p.ar : p.en;
@@ -1985,72 +2170,86 @@ function closeAll(){
    To go live, replace the bodies of these functions with Supabase Auth: supabase.auth.signUp, signInWithPassword,
    signOut, getUser, and a `profiles` table for name, phone and address. Keep the return shapes the same and the rest of the site does not change. */
 const Auth = (() => {
-  const USERS_KEY = 'mp_users', SESSION_KEY = 'mp_session';
-  const toHex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-  const randomHex = () => { const a = new Uint8Array(16); crypto.getRandomValues(a); return toHex(a.buffer); };
-  const cleanPhone = s => String(s || '').replace(/[\s+\-()]/g, '');
-  const readUsers = () => { const u = readJSON(USERS_KEY, []); return Array.isArray(u) ? u : []; };
-  const writeUsers = u => writeJSON(USERS_KEY, u);
-  /* What the rest of the site may see: never the salt or the hash. */
-  const publicUser = u => ({ id: u.id, name: u.name, phone: u.phone, email: u.email, address: u.address || '', created: u.created });
-  /* Salted SHA-256 with crypto.subtle: hash = SHA-256(salt + ':' + password). The password itself is never stored. */
-  async function hashPassword(salt, password){
-    return toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + password)));
+  const SESSION_KEY = 'mp_sb';
+  const meta = u => (u && u.user_metadata) || {};
+  const publicUser = u => u ? ({
+    id: u.id,
+    name: meta(u).name || '',
+    phone: meta(u).phone || '',
+    email: u.email || '',
+    address: meta(u).address || '',
+    created: u.created_at || ''
+  }) : null;
+  function currentUser(){ return SB.session && SB.session.user ? publicUser(SB.session.user) : null; }
+  function afterSession(s){
+    if(!s || !s.access_token) return null;
+    SB.saveSession(s);
+    return publicUser(s.user);
   }
-  function currentUser(){
-    const id = store.get(SESSION_KEY);
-    const u = id ? readUsers().find(x => x.id === id) : null;
-    return u ? publicUser(u) : null;
-  }
-  /* Returns { ok:true, user } or { ok:false, error } with error = 'email_taken' | 'phone_taken'. */
+  /* Returns { ok:true, user } or { ok:false, error } with error = 'email_taken' | 'bad_login' | 'network'. */
   async function signUp({ name, phone, email, password }){
-    const users = readUsers();
     const mail = String(email || '').trim().toLowerCase();
     const digits = cleanPhone(phone);
-    if(users.some(u => u.email === mail)) return { ok:false, error:'email_taken' };
-    if(users.some(u => phoneKey(u.phone) === phoneKey(digits))) return { ok:false, error:'phone_taken' };
-    const salt = randomHex();
-    const u = { id: 'u-' + Date.now().toString(36) + randomHex().slice(0, 6), name: String(name).trim(), phone: digits, email: mail,
-      address: '', created: new Date().toISOString(), salt, hash: await hashPassword(salt, password) };
-    users.push(u); writeUsers(users); store.set(SESSION_KEY, u.id);
-    return { ok:true, user: publicUser(u) };
+    try {
+      const s = await SB.req('/auth/v1/signup', { method:'POST', body:{ email: mail, password,
+        data:{ name: String(name).trim(), phone: digits } } });
+      if(s && s.access_token){ const u = afterSession(s); return { ok:true, user: u }; }
+      return { ok:false, error:'confirm_email' };
+    } catch(e){
+      const m = String((e && e.message) || '').toLowerCase();
+      if(m.includes('already') || m.includes('registered') || m.includes('exists')) return { ok:false, error:'email_taken' };
+      return { ok:false, error:'network' };
+    }
   }
-  /* `login` is an email or a phone number. Both wrong cases give the same error, so the form does not reveal which accounts exist. */
+  /* The login is the email address; Supabase checks the password itself. */
   async function signIn({ login, password }){
-    const id = String(login || '').trim();
-    const mail = id.toLowerCase(), key = phoneKey(id);
-    const isMail = id.includes('@');
-    const u = readUsers().find(x => isMail ? x.email === mail : (key && phoneKey(x.phone) === key));
-    if(!u || (await hashPassword(u.salt, password)) !== u.hash) return { ok:false, error:'bad_login' };
-    store.set(SESSION_KEY, u.id);
-    return { ok:true, user: publicUser(u) };
+    const mail = String(login || '').trim().toLowerCase();
+    if(!mail || !password) return { ok:false, error:'bad_login' };
+    try {
+      const s = await SB.req('/auth/v1/token?grant_type=password', { method:'POST', body:{ email: mail, password } });
+      const u = afterSession(s);
+      return u ? { ok:true, user: u } : { ok:false, error:'bad_login' };
+    } catch(e){
+      return { ok:false, error: (e && e.status === 429) ? 'too_many' : 'bad_login' };
+    }
   }
-  function signOut(){ store.set(SESSION_KEY, ''); }
-  /* Name, phone and address can change. Email is the login and stays as it was. */
-  function updateProfile({ name, phone, address }){
+  async function signOut(){
+    try { if(SB.session) await SB.req('/auth/v1/logout', { method:'POST' }); } catch(e){}
+    SB.saveSession(null);
+  }
+  /* Name, phone and address live in the account's metadata and in the profiles table the admin reads. */
+  async function updateProfile({ name, phone, address }){
     const me = currentUser();
     if(!me) return { ok:false, error:'no_session' };
-    const users = readUsers(), u = users.find(x => x.id === me.id);
     const digits = cleanPhone(phone);
-    if(users.some(x => x.id !== u.id && phoneKey(x.phone) === phoneKey(digits))) return { ok:false, error:'phone_taken' };
-    u.name = String(name).trim(); u.phone = digits; u.address = String(address || '').trim();
-    writeUsers(users);
-    return { ok:true, user: publicUser(u) };
+    const data = { name: String(name).trim(), phone: digits, address: String(address || '').trim() };
+    try {
+      const u = await SB.req('/auth/v1/user', { method:'PUT', body:{ data } });
+      const s = SB.session || {}; s.user = u; SB.saveSession(s);
+      await SB.req('/rest/v1/profiles?id=eq.' + encodeURIComponent(me.id), { method:'PATCH', body:data, prefer:'return=minimal' });
+      return { ok:true, user: publicUser(u) };
+    } catch(e){ return { ok:false, error:'network' }; }
   }
-  /* Checks the current password first, then stores a new salt and hash. */
   async function changePassword(oldPassword, newPassword){
     const me = currentUser();
     if(!me) return { ok:false, error:'no_session' };
-    const users = readUsers(), u = users.find(x => x.id === me.id);
-    if((await hashPassword(u.salt, oldPassword)) !== u.hash) return { ok:false, error:'bad_pw' };
-    u.salt = randomHex();
-    u.hash = await hashPassword(u.salt, newPassword);
-    writeUsers(users);
-    return { ok:true };
+    try {
+      await SB.req('/auth/v1/user', { method:'PUT', body:{ password: newPassword } });
+      return { ok:true };
+    } catch(e){ return { ok:false, error:'bad_pw' }; }
   }
-  /* Admin only: every account, without salt or hash. */
-  function list(){ return readUsers().map(publicUser); }
-  return { signUp, signIn, signOut, currentUser, updateProfile, changePassword, list };
+  /* Admin only: every account (row level security decides what comes back). */
+  let CACHE = [];
+  function list(){ return CACHE; }
+  async function syncList(){
+    if(!SB.session) { CACHE = []; return CACHE; }
+    try {
+      const rows = await SB.req('/rest/v1/profiles?select=id,name,phone,email,address&limit=1000');
+      CACHE = (rows || []).map(r => ({ id: r.id, name: r.name || '', phone: r.phone || '', email: r.email || '', address: r.address || '', created: '' }));
+    } catch(e){}
+    return CACHE;
+  }
+  return { signUp, signIn, signOut, currentUser, updateProfile, changePassword, list, syncList };
 })();
 
 /* Part 2: account screens. ME is the signed-in account (public fields only). */
@@ -2245,7 +2444,7 @@ function waLink(order){
   if(order.notes) lines.push(t('wa_notes') + ': ' + order.notes);
   return 'https://wa.me/' + OWNER_WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n'));
 }
-function placeOrder(){
+async function placeOrder(){
   if(!S.cart.length) return;
   const me = Auth.currentUser();
   const name = $('#coName').value.trim();
@@ -2259,47 +2458,37 @@ function placeOrder(){
   if(!addr) errs.coAddr = 'co_addr_req';
   showFieldErrors(['coName','coPhone','coAddr'], errs, '#coErr');
   if(Object.keys(errs).length) return;
-  /* Stock check, all in one step with no waiting: read the stored products and orders again, cut any cart line
-     that is now above the stock (or gone), and only then take the stock and save. If anything was cut, the order
-     stops here and the customer sees what changed; they press confirm again to place the smaller order. */
-  loadProducts();
-  loadOrders();
-  const notes = clampCart();
-  updateCart(false);
-  if(notes.length){
-    if(!S.cart.length){
-      closeModal('#co');
-      toast(t('stock_cart_empty'));
-      openCart();
-      return;
-    }
-    $('#coErr').textContent = t('stock_changed') + ' ' + notes.join(' · ') + '. ' + t('stock_recheck');
-    return;
+  /* The order goes to the database. It checks the stock, works out the price and takes the stock in one
+     step, so two customers can never buy the last bottle and the owner sees the order at once. */
+  const btn = $('#coSend'), label = btn.textContent;
+  btn.disabled = true; btn.textContent = t('co_sending');
+  $('#coErr').textContent = '';
+  try {
+    const res = await SB.req('/rest/v1/rpc/place_order', { method:'POST', body:{
+      p_name: name, p_phone: phone, p_address: addr, p_notes: extra,
+      p_items: S.cart.map(l => ({ id: l.id, size: l.size, qty: l.qty }))
+    }});
+    const order = {
+      id: res.code, code: res.code, name, phone, address: addr, notes: extra,
+      items: res.items, total: res.total, date: new Date().toISOString(), status: 'new',
+      uid: me ? me.id : null
+    };
+    ORDERS.push(order);
+    writeJSON('mp_orders', ORDERS);
+    S.cart = [];
+    updateCart(false);
+    render();
+    ['#coName','#coPhone','#coAddr','#coNotes'].forEach(sel => { $(sel).value = ''; });
+    closeModal('#co');
+    thanks(order);
+    syncProducts();
+    syncOrders();
+  } catch(e){
+    $('#coErr').textContent = cloudErrorText(e);
+    syncProducts();
+  } finally {
+    btn.disabled = false; btn.textContent = label;
   }
-  const items = S.cart.map(l => {
-    const p = BY[l.id];
-    return { id:l.id, ar:p.ar, en:p.en, size:l.size, qty:l.qty, unit:priceOf(p, l.size) };
-  });
-  if(!adjustStock(items, -1)){
-    $('#coErr').textContent = t('stock_changed') + ' ' + t('stock_recheck');
-    return;
-  }
-  const total = items.reduce((s,i) => s + i.unit * i.qty, 0);
-  const now = new Date();
-  const order = {
-    id: 'MP' + now.getTime().toString(36).toUpperCase().slice(-6),
-    name, phone, address: addr, notes: extra, items, total,
-    date: now.toISOString(), status: 'new', held: true,
-    uid: me ? me.id : null
-  };
-  ORDERS.push(order);
-  saveOrders();
-  S.cart = [];
-  updateCart(false);
-  render();
-  $('#coName').value = ''; $('#coPhone').value = ''; $('#coAddr').value = ''; $('#coNotes').value = '';
-  closeModal('#co');
-  thanks(order);
 }
 
 /* Thank-you sound and overlay after an order. The chime is made with Web Audio (no audio files). The audio
@@ -2536,6 +2725,7 @@ function renderAdmin(){
   renderStats();
   renderOrders();
   renderProducts();
+  Auth.syncList().then(() => { if(A.authed){ renderOrders(); if(A.tab === 'customers') renderCustomers(); } });
 }
 function renderStats(){
   refreshBuyers();
@@ -2629,16 +2819,41 @@ function renderProducts(){
 </article>`;
   }).join('');
 }
-function tryPin(){
-  if($('#pin').value.trim() === ADMIN_PIN){
-    A.authed = true;
-    $('#pinErr').textContent = '';
-    $('#pin').value = '';
-    loadOrders();
-    renderAdmin();
-  } else {
-    $('#pinErr').textContent = t('adm_pin_bad');
+async function isAdminUser(){
+  const me = Auth.currentUser();
+  if(!me) return false;
+  try {
+    const rows = await SB.req('/rest/v1/admins?select=user_id&user_id=eq.' + encodeURIComponent(me.id));
+    return Array.isArray(rows) && rows.length > 0;
+  } catch(e){ return false; }
+}
+async function tryPin(){
+  const mail = ($('#admMail').value || '').trim(), pw = $('#pin').value;
+  if(!mail || !pw){ $('#pinErr').textContent = t('adm_fill'); return; }
+  $('#pinErr').textContent = '';
+  const btn = $('#pinBtn'); const label = btn.textContent;
+  btn.disabled = true; btn.textContent = t('co_sending');
+  let r;
+  try { r = await Auth.signIn({ login: mail, password: pw }); } catch(e){ r = { ok:false, error:'bad_login' }; }
+  if(!r.ok){
+    btn.disabled = false; btn.textContent = label;
+    $('#pinErr').textContent = t(r.error === 'too_many' ? 'too_many' : 'adm_pin_bad');
+    return;
   }
+  const admin = await isAdminUser();
+  btn.disabled = false; btn.textContent = label;
+  if(!admin){
+    await Auth.signOut();
+    $('#pinErr').textContent = t('adm_not_admin');
+    return;
+  }
+  A.authed = true;
+  $('#pin').value = ''; $('#admMail').value = '';
+  refreshMe();
+  await syncOrders();
+  await syncProducts();
+  await Auth.syncList();
+  renderAdmin();
 }
 function addProduct(){
   const ar = $('#pAr').value.trim(), en = $('#pEn').value.trim();
@@ -2789,7 +3004,7 @@ document.addEventListener('click', e => {
   if(el.id === 'checkout'){ openCheckout(); return; }
   if(el.id === 'coSend'){ placeOrder(); return; }
   if(el.id === 'pinBtn'){ tryPin(); return; }
-  if(el.id === 'admLogout'){ A.authed = false; $('#pin').value = ''; renderAdmin(); return; }
+  if(el.id === 'admLogout'){ A.authed = false; $('#pin').value = ''; $('#admMail').value = ''; Auth.signOut().then(() => { refreshMe(); renderAdmin(); }); return; }
   if(el.dataset.tab){ A.tab = el.dataset.tab; renderAdmin(); return; }
   if(el.dataset.odetail){ openDetail(el.dataset.odetail); return; }
   if(el.dataset.odel){
@@ -2800,11 +3015,11 @@ document.addEventListener('click', e => {
       return;
     }
     const gone = ORDERS.find(o => o.id === id);
-    if(gone && gone.held && gone.status !== 'cancelled'){ loadProducts(); adjustStock(gone.items, +1); }
     ORDERS = ORDERS.filter(o => o.id !== id);
-    saveOrders();
+    writeJSON('mp_orders', ORDERS);
     renderStats(); renderOrders();
     closeModal('#orderModal');
+    if(gone) cloudDeleteOrder(gone).then(() => syncProducts());
     toast(t('p_deleted'));
     return;
   }
@@ -2824,7 +3039,8 @@ document.addEventListener('click', e => {
     }
     PRODUCTS = PRODUCTS.filter(p => p.id !== id);
     S.cart = S.cart.filter(l => l.id !== id);
-    saveProducts();
+    writeJSON('mp_products', PRODUCTS); reindex();
+    cloudDeleteProduct(id);
     afterProductChange(t('p_deleted'));
     return;
   }
@@ -2838,23 +3054,16 @@ document.addEventListener('change', e => {
     /* Stock follows the order: cancelling gives it back once; reopening a cancelled order takes it again,
        and is refused (the status stays as it was) if the stock is no longer there. Orders made before stock
        existed carry no `held` flag and do not touch stock. */
-    const wasCancelled = o.status === 'cancelled', nowCancelled = el.value === 'cancelled';
-    if(o.held && !wasCancelled && nowCancelled){
-      loadProducts();
-      adjustStock(o.items, +1);
-    } else if(o.held && wasCancelled && !nowCancelled){
-      loadProducts();
-      if(!adjustStock(o.items, -1)){
-        el.value = o.status;
-        toast(t('stock_reopen_fail'));
-        return;
-      }
-    }
-    o.status = el.value;
-    saveOrders();
+    const next = el.value, prev = o.status;
+    o.status = next;
+    writeJSON('mp_orders', ORDERS);
     renderStats(); renderOrders();
-    if(!$('#orderModal').hidden && $('#orderModal').classList.contains('open')) openDetail(o.id);
-    toast(t('o_moved') + ': ' + statusLabel(o.status));
+    if($('#orderModal').classList.contains('open')) openDetail(o.id);
+    cloudSetStatus(o, next).then(ok => {
+      if(!ok){ o.status = prev; writeJSON('mp_orders', ORDERS); renderStats(); renderOrders(); return; }
+      toast(t('o_moved') + ': ' + statusLabel(next));
+      syncProducts();
+    });
     return;
   }
   if(el.dataset && el.dataset.pstock){
@@ -3079,6 +3288,7 @@ function pauseOffscreenInit(){
 function init(){
   loadProducts();
   loadOrders();
+  SB.loadSession();
   refreshMe();
   /* Account forms. Each handler validates first and only then talks to Auth. */
   $('#loginForm').addEventListener('submit', submitLogin);
@@ -3103,12 +3313,22 @@ function init(){
   setTimeout(() => $('#intro').classList.add('gone'), reduce ? 0 : 1300);
   route();
   window.addEventListener('hashchange', route);
+  /* Then the database: refresh the session, read the shop settings, the catalogue and this account's orders. */
+  (async () => {
+    if(SB.session) await SB.refresh();
+    refreshMe();
+    await syncSettings();
+    await syncProducts();
+    await syncOrders();
+    if(SB.session) await Auth.syncList();
+    if(isOpen('#co')) prefillCheckout();
+  })();
   /* Another tab changed the demo data: reload it, cut any cart line that no longer fits,
      and redraw what is on screen. This keeps tabs on the same browser in step; it is not
      a substitute for a server-side stock decrement across devices. */
   window.addEventListener('storage', e => {
     /* Accounts or the signed-in session changed in another tab: redraw the header, menu and open sheets. */
-    if(e.key === 'mp_users' || e.key === 'mp_session'){
+    if(e.key === 'mp_sb'){
       refreshMe();
       if(isOpen('#ordersModal')) renderMyOrders();
       if(!$('#admin').hidden && A.authed) renderAdmin();

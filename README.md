@@ -4,33 +4,67 @@ A single-page store (`index.html`) with a hero, a product grid, a cart, checkout
 
 ## Files
 
-- `index.html`: the built page. Open it in a browser, or publish it as is. The logo is embedded.
-- `src.html`: the source. The logo is written as `__LOGO__` and replaced with the logo as a data URI at build time.
-- `assets/`: photos, the logo (`logo.webp`), and the favicon and touch icons (`favicon-32.png`, `apple-touch-icon.png`). `favicon.ico` sits in the root.
+- `index.html`: the built page that GitHub Pages serves.
+- `src.html`: the source. Placeholders are filled at build time to make `index.html`:
+  `__LOGO__` and the three `__PH_*__` photo slots become `assets/…` paths, and `<!--__STRIP_PRELOAD__-->`
+  becomes the preload link for the phone strip image.
+- `assets/`: photos, the logo (`logo.webp`), the favicon and touch icons (`favicon-32.png`,
+  `apple-touch-icon.png`). `favicon.ico` sits in the root.
+
+Rebuild after editing `src.html`:
+
+```
+python3 - <<'PY'
+s = open('src.html', encoding='utf-8').read()
+s = s.replace('<!--__STRIP_PRELOAD__-->', '<link rel="preload" as="image" href="assets/strip-spray-360.webp" media="(max-width:639px)">')
+s = s.replace('__LOGO__', 'assets/logo.webp')
+s = s.replace('__PH_GOLD__', 'assets/perfume-golden-smoke-woman.webp')
+s = s.replace('__PH_SPRAY__', 'assets/perfume-spray-light-rays.webp')
+s = s.replace('__PH_SSPRAY__', 'assets/strip-spray-360.webp')
+open('index.html', 'w', encoding='utf-8').write(s)
+PY
+```
+
+## Data: Supabase
+
+Products, orders, accounts and the admin live in a Supabase project, not in the browser.
+The page talks to it with `fetch` and the project's publishable key (`SB` at the top of the script in
+`src.html`); the key is safe in the page because every table has row level security.
+
+| Table | Who can read | Who can write |
+| --- | --- | --- |
+| `products` | everyone (active rows) | admins |
+| `orders` | the customer who placed it, and admins | admins change the status; orders are created only through `place_order` |
+| `profiles` | the account itself, and admins | the account itself |
+| `admins` | the account itself | nobody through the API |
+| `settings` | everyone | admins |
+
+`place_order(name, phone, address, notes, items)` checks the stock, works out the prices from the
+catalogue and takes the stock in one transaction, then returns the order code. The browser never sends a
+price, so a tampered page cannot change what an order costs. Cancelling an order puts its stock back
+(trigger on `orders`).
+
+### Shop settings
+
+`settings` holds `owner_whatsapp` (digits only, with the country code; empty hides the "send the order on
+WhatsApp" button) and `free_ship` (the order total that ships free). Change them in the Supabase table
+editor; the page reads them on load.
 
 ## Admin screen
 
-1. Add `#admin` to the end of the page address, for example `index.html#admin`.
-2. Enter the admin PIN.
-3. In the admin you can see orders, change an order's status, search and filter orders, add products, and edit prices and stock.
+1. Open `#admin` at the end of the address.
+2. Sign in with the store's admin account (email and password). Only accounts listed in the `admins`
+   table get in; a normal customer account sees "this account is not a store admin".
+3. In the admin you can see every order from every device, change an order's status, search and filter
+   orders, add products, and edit names, prices, stock and offers.
 
-The PIN check runs in the browser. It is not real security, so do not rely on it to protect customer data.
+## Accounts
 
-## Important: orders, prices and stock are saved per browser
-
-- Orders, product prices and stock are saved in the browser's localStorage (keys `mp_orders` and `mp_products`).
-- An order placed on one phone does not show in the admin on another device or browser.
-- Price and stock edits in the admin also stay on that browser only.
-- Clearing the browser data deletes the orders and the edits.
-
-Shared orders across devices need a server-side store with real sign-in for the admin. Until then, the owner's WhatsApp number can be set in the `OWNER_WHATSAPP` constant (digits only, with the country code). While it is empty, the "send order on WhatsApp" button stays hidden.
+Customers sign up with name, phone, email and password. Passwords are checked by Supabase, never by this
+page. A signed-in customer's name, phone and address fill the checkout, and "my orders" shows their orders
+from any device.
 
 ## Sound
 
-Site sound is off by default. The header button turns it on or off, and the choice is remembered in the browser (key `mp_sound`).
-
-## Editing
-
-- Change the design or content in `src.html`.
-- Rebuild `index.html` by replacing `__LOGO__` with `data:image/webp;base64,` followed by the base64 of `assets/logo.webp`.
-- Keep the Google Fonts link (Cairo for Arabic and text, Playfair Display for English headings) in the head of the built page.
+Site sound is off by default. The header button turns it on or off, and the choice is remembered in the
+browser (key `mp_sound`).
