@@ -56,7 +56,15 @@ editor; the page reads them on load.
 2. Sign in with the store's admin account (email and password). Only accounts listed in the `admins`
    table get in; a normal customer account sees "this account is not a store admin".
 3. In the admin you can see every order from every device, change an order's status, search and filter
-   orders, add products, and edit names, prices, stock and offers.
+   orders, open a sales view (units, revenue, best sellers, last 7 days), add products, and edit names,
+   descriptions, prices, stock, discount and the product photo.
+
+## Product photos
+
+The admin uploads a photo per product; it is resized in the browser (longest side 1200 px, JPEG 0.82) and
+stored in the project's public storage bucket `product-images`. The row keeps only the public URL in
+`products.photo`. Anyone can read the bucket; only admins can upload, replace or delete. A product with no
+photo keeps the drawn SVG bottle.
 
 ## Accounts
 
