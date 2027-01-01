@@ -2171,6 +2171,7 @@ function closeAll(){
    signOut, getUser, and a `profiles` table for name, phone and address. Keep the return shapes the same and the rest of the site does not change. */
 const Auth = (() => {
   const SESSION_KEY = 'mp_sb';
+  const cleanPhone = s => String(s || '').replace(/[\s+\-()]/g, '');
   const meta = u => (u && u.user_metadata) || {};
   const publicUser = u => u ? ({
     id: u.id,
