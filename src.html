@@ -1038,8 +1038,8 @@ html[lang="en"] .foot h3{font-family:var(--font-en);font-style:italic}
     <div class="foot-rule" aria-hidden="true"></div>
     <div class="foot-bottom">
       <p>© 2026 Masoud Perfume · <span data-i18n="rights">جميع الحقوق محفوظة</span></p>
-      <p class="foot-demo" data-i18n="demo_note">المنتجات والأسعار والبيانات هنا تجريبية</p>
-      <a class="foot-adm" href="#admin" data-i18n="adm_open">لوحة الإدارة (تجريبية)</a>
+      <p class="foot-demo" data-i18n="demo_note"></p>
+      <a class="foot-adm" href="#admin" data-i18n="adm_open">لوحة الإدارة</a>
     </div>
   </div>
 </footer>
@@ -1241,6 +1241,7 @@ html[lang="en"] .foot h3{font-family:var(--font-en);font-style:italic}
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" data-tab="orders" aria-selected="true" data-i18n="tab_orders">الطلبات</button>
         <button class="tab" role="tab" data-tab="products" aria-selected="false" data-i18n="tab_products">المنتجات</button>
+        <button class="tab" role="tab" data-tab="sales" aria-selected="false" data-i18n="tab_sales">المبيعات</button>
         <button class="tab" role="tab" data-tab="customers" aria-selected="false" data-i18n="tab_customers">العملاء</button>
       </div>
 
@@ -1265,6 +1266,35 @@ html[lang="en"] .foot h3{font-family:var(--font-en);font-style:italic}
           </table>
         </div>
         <p class="empty" id="oEmpty" hidden data-i18n="o_none">مفيش طلبات لسه.</p>
+      </div>
+
+      <div id="tabSales" hidden>
+        <div class="stats">
+          <div class="stat"><b id="slUnits">0</b><span data-i18n="sl_units">زجاجات مباعة</span></div>
+          <div class="stat"><b id="slRev">0</b><span data-i18n="sl_rev">إجمالي المبيعات</span></div>
+          <div class="stat"><b id="slOrders">0</b><span data-i18n="sl_orders">عدد الطلبات</span></div>
+          <div class="stat"><b id="slAvg">0</b><span data-i18n="sl_avg">متوسط الطلب</span></div>
+        </div>
+        <h3 class="adm-h3" data-i18n="sl_best">الأكثر مبيعًا</h3>
+        <div class="tablewrap">
+          <table>
+            <thead><tr>
+              <th data-i18n="sl_code">الكود</th><th data-i18n="sl_product">العطر</th>
+              <th data-i18n="sl_units_col">وحدات</th><th data-i18n="sl_rev_col">إيراد</th>
+            </tr></thead>
+            <tbody id="bestRows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="bestEmpty" hidden data-i18n="sl_none">مفيش مبيعات لسه.</p>
+        <h3 class="adm-h3" data-i18n="sl_days">آخر ٧ أيام</h3>
+        <div class="tablewrap">
+          <table>
+            <thead><tr>
+              <th data-i18n="sl_day">اليوم</th><th data-i18n="sl_orders_col">طلبات</th><th data-i18n="sl_rev_col2">إيراد</th>
+            </tr></thead>
+            <tbody id="dayRows"></tbody>
+          </table>
+        </div>
       </div>
 
       <div id="tabCustomers" hidden>
@@ -1356,7 +1386,7 @@ const T = {
     foot_shop:'تسوق', foot_info:'معلومات', foot_contact:'تواصل معنا',
     policy_ship:'الشحن والتوصيل', policy_return:'سياسة الاسترجاع', policy_privacy:'الخصوصية',
     addr:'العنوان', addr_val:'[حط العنوان هنا]', ph_phone:'[رقم الهاتف]', ph_wa:'[رقم واتساب]', phone:'الهاتف', follow:'تابعنا:',
-    rights:'جميع الحقوق محفوظة', demo_note:'المنتجات والأسعار والبيانات هنا تجريبية', adm_open:'لوحة الإدارة (تجريبية)',
+    rights:'جميع الحقوق محفوظة', demo_note:'', adm_open:'لوحة الإدارة',
     co_title:'بيانات الطلب', co_note:'الطلب بيتسجل على المتصفح ده بس. الشحن بيتأكد معاك بعد الطلب.',
     co_name:'الاسم', co_phone:'رقم الهاتف', co_addr:'العنوان بالتفصيل', co_notes:'ملاحظات (اختياري)',
     co_send:'تأكيد الطلب', co_back:'رجوع', co_bad:'اكتب الاسم ورقم هاتف صحيح والعنوان', co_name_req:'اكتب اسمك', co_phone_req:'اكتب رقم الهاتف', co_phone_bad:'رقم الهاتف مش صح. اكتب رقم موبايل مصري زي 01012345678', co_addr_req:'اكتب العنوان بالتفصيل', acct_e_phone_req:'اكتب رقم الهاتف', acct_e_phone_bad:'رقم الهاتف مش صح. اكتب رقم موبايل مصري زي 01012345678',
@@ -1379,7 +1409,7 @@ const T = {
     banner_tag:'رشة واحدة.. وحكاية كاملة',banner_alt:'زجاجة عطر ترش رذاذًا دافئًا مع أشعة ضوء على خلفية داكنة',
     sound_label:'صوت الموقع', sound_mute:'كتم الصوت', sound_unmute:'تشغيل الصوت', sound_mute_btn:'كتم الصوت', sound_unmute_btn:'تشغيل الصوت', thanks_no:'رقم الطلب', thanks_ok:'تمام',
     adm_title:'لوحة الإدارة', adm_back:'رجوع للمتجر', adm_logout:'خروج',
-    adm_demo:'<b>ملحوظة مهمة:</b> الطلبات والأسعار والمخزون بتتسجل على المتصفح ده وعلى الجهاز ده بس. أي تعديل هنا مش هيظهر على جهاز تاني، والطلبات اللي اتعملت من جهاز تاني مش هتظهر هنا.',
+    adm_demo:'<b>ملحوظة:</b> الطلبات اللي بتوصل من أي جهاز بتظهر هنا، وأي تعديل في الأسعار أو المخزون بيتحفظ ويظهر لكل الزوار.',
     adm_pin_t:'ادخل الرقم السري', adm_pin_hint:'الدخول للإدارة محتاج الرقم السري.', adm_pin_ph:'الرقم السري', adm_pin_btn:'دخول', adm_pin_bad:'الرقم السري غلط',
     tab_orders:'الطلبات', tab_products:'المنتجات',
     st_total:'كل الطلبات', st_new:'طلبات جديدة', st_rev:'الإيراد (من غير الملغي)', st_today:'طلبات النهارده',
@@ -1435,7 +1465,7 @@ const T = {
     foot_shop:'Shop', foot_info:'Information', foot_contact:'Contact',
     policy_ship:'Shipping and delivery', policy_return:'Returns policy', policy_privacy:'Privacy',
     addr:'Address', addr_val:'[Add address here]', ph_phone:'[Phone number]', ph_wa:'[WhatsApp number]', phone:'Phone', follow:'Follow us:',
-    rights:'All rights reserved', demo_note:'Products, prices and details here are placeholders', adm_open:'Admin (demo)',
+    rights:'All rights reserved', demo_note:'', adm_open:'Admin',
     co_title:'Your details', co_note:'This order is saved in this browser only. We confirm shipping with you after the order.',
     co_name:'Name', co_phone:'Phone number', co_addr:'Full address', co_notes:'Notes (optional)',
     co_send:'Place order', co_back:'Back', co_bad:'Enter a name, a valid phone number and an address', co_name_req:'Please enter your name', co_phone_req:'Please enter your phone number', co_phone_bad:'This phone number is not valid. Use an Egyptian mobile number, like 01012345678', co_addr_req:'Please enter your address', acct_e_phone_req:'Please enter your phone number', acct_e_phone_bad:'This phone number is not valid. Use an Egyptian mobile number, like 01012345678',
@@ -1458,7 +1488,7 @@ const T = {
     banner_tag:'One spray. A whole story.',banner_alt:'Perfume bottle releasing a warm spray and light rays on a dark background',
     sound_label:'Site sound', sound_mute:'Mute sound', sound_unmute:'Turn sound on', sound_mute_btn:'Mute sound', sound_unmute_btn:'Turn sound on', thanks_no:'Order number', thanks_ok:'Done',
     adm_title:'Admin', adm_back:'Back to shop', adm_logout:'Log out',
-    adm_demo:'<b>Please note:</b> orders, prices and stock are saved only in this browser on this device. Changes made here will not show on another device, and orders placed on other devices will not appear here.',
+    adm_demo:'<b>Note:</b> orders from every device appear here, and any price or stock change is saved and shown to every visitor.',
     adm_pin_t:'Enter the PIN', adm_pin_hint:'Admin access needs the PIN.', adm_pin_ph:'PIN', adm_pin_btn:'Enter', adm_pin_bad:'Wrong PIN',
     tab_orders:'Orders', tab_products:'Products',
     st_total:'All orders', st_new:'New orders', st_rev:'Revenue (excluding cancelled)', st_today:'Orders today',
@@ -1810,7 +1840,23 @@ Object.assign(T.ar, {
   acct_err_too_many:'محاولات كتير. استنى دقيقة وجرّب تاني.',
   acct_err_network:'مشكلة في الاتصال. جرّب تاني.',
   acct_err_confirm_email:'الحساب اتعمل. افتح الإيميل وأكد الحساب بعدين سجّل دخول.',
-  acct_ph_hint:'بريدك الإلكتروني أو رقم الهاتف'
+  acct_ph_hint:'بريدك الإلكتروني أو رقم الهاتف',
+  tab_sales:'المبيعات',
+  sl_units:'زجاجات مباعة',
+  sl_rev:'إجمالي المبيعات',
+  sl_orders:'عدد الطلبات',
+  sl_avg:'متوسط الطلب',
+  sl_best:'الأكثر مبيعًا',
+  sl_code:'الكود',
+  sl_product:'العطر',
+  sl_units_col:'وحدات',
+  sl_rev_col:'إيراد',
+  sl_rev_col2:'إيراد',
+  sl_day:'اليوم',
+  sl_orders_col:'طلبات',
+  sl_none:'مفيش مبيعات لسه.',
+  sl_days:'آخر ٧ أيام',
+  p_code:'الكود'
 });
 Object.assign(T.en, {
   co_note:'Your order goes straight to the shop. We call the number you wrote to confirm shipping.',
@@ -1829,7 +1875,23 @@ Object.assign(T.en, {
   acct_err_too_many:'Too many attempts. Wait a minute and try again.',
   acct_err_network:'Connection problem. Try again.',
   acct_err_confirm_email:'Account created. Confirm the email, then sign in.',
-  acct_ph_hint:'Your email or phone number'
+  acct_ph_hint:'Your email or phone number',
+  tab_sales:'Sales',
+  sl_units:'Bottles sold',
+  sl_rev:'Total sales',
+  sl_orders:'Orders',
+  sl_avg:'Average order',
+  sl_best:'Best sellers',
+  sl_code:'Code',
+  sl_product:'Perfume',
+  sl_units_col:'Units',
+  sl_rev_col:'Revenue',
+  sl_rev_col2:'Revenue',
+  sl_day:'Day',
+  sl_orders_col:'Orders',
+  sl_none:'No sales yet.',
+  sl_days:'Last 7 days',
+  p_code:'Code'
 });
 
 const L = () => T[S.lang];
@@ -2717,7 +2779,9 @@ function renderAdmin(){
   $('#tabOrders').hidden = A.tab !== 'orders';
   $('#tabProducts').hidden = A.tab !== 'products';
   $('#tabCustomers').hidden = A.tab !== 'customers';
+  $('#tabSales').hidden = A.tab !== 'sales';
   if(A.tab === 'customers') renderCustomers();
+  if(A.tab === 'sales') renderSales();
   const sel = $('#ofilter');
   sel.innerHTML = `<option value="all">${t('o_all')}</option>` + STATUSES.map(s => `<option value="${s}">${statusLabel(s)}</option>`).join('');
   sel.value = A.status;
@@ -2778,12 +2842,52 @@ function openDetail(id){
       ${o.notes ? `<dt>${t('o_notes')}</dt><dd>${esc(o.notes)}</dd>` : ''}
     </dl>
     <h3 style="font-size:1.1rem">${t('o_items')}</h3>
-    <ul class="lines">${o.items.map(i => `<li><span>${esc(S.lang === 'ar' ? i.ar : i.en)} · ${i.size} ${t('ml')} × ${i.qty}</span><b>${fmt(i.unit * i.qty)} ${cur()}</b></li>`).join('')}</ul>
+    <ul class="lines">${o.items.map(i => `<li><span>${esc(S.lang === 'ar' ? i.ar : i.en)} <small class="num">(${esc(i.id)})</small> · ${i.size} ${t('ml')} × ${i.qty}</span><b>${fmt(i.unit * i.qty)} ${cur()}</b></li>`).join('')}</ul>
     <p class="sumline"><span>${t('o_sum')}</span><b>${fmt(o.total)} ${cur()}</b></p>
     <label class="field od-status"><span>${t('o_status')}</span>${statusSelect(o)}</label>
     <div class="acts od-foot"><button class="btn btn-line" data-close>${t('o_close')}</button></div>`;
   openModal('#orderModal');
 }
+/* Sales: what actually left the shelf. Cancelled orders are left out of every number. */
+function renderSales(){
+  const live = ORDERS.filter(o => o.status !== 'cancelled');
+  const byProduct = {};
+  let units = 0, revenue = 0;
+  live.forEach(o => {
+    revenue += o.total;
+    (o.items || []).forEach(i => {
+      units += i.qty;
+      const row = byProduct[i.id] || (byProduct[i.id] = { id:i.id, ar:i.ar, en:i.en, qty:0, rev:0 });
+      row.qty += i.qty;
+      row.rev += i.unit * i.qty;
+    });
+  });
+  $('#slUnits').textContent = units;
+  $('#slRev').textContent = fmt(revenue) + ' ' + cur();
+  $('#slOrders').textContent = live.length;
+  $('#slAvg').textContent = live.length ? fmt(Math.round(revenue / live.length)) + ' ' + cur() : '—';
+  const best = Object.values(byProduct).sort((a,b) => b.qty - a.qty || b.rev - a.rev).slice(0, 10);
+  $('#bestRows').innerHTML = best.map(r => `<tr>
+    <td class="num" data-l="${t('sl_code')}">${esc(r.id)}</td>
+    <td data-l="${t('sl_product')}">${esc(S.lang === 'ar' ? r.ar : r.en)}</td>
+    <td class="num" data-l="${t('sl_units_col')}">${r.qty}</td>
+    <td class="num" data-l="${t('sl_rev_col')}">${fmt(r.rev)} ${cur()}</td>
+  </tr>`).join('');
+  $('#bestEmpty').hidden = best.length > 0;
+  const days = [];
+  for(let i = 0; i < 7; i++){
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = d.toDateString();
+    const list = live.filter(o => new Date(o.date).toDateString() === key);
+    days.push({ d, orders: list.length, rev: list.reduce((s,o) => s + o.total, 0) });
+  }
+  $('#dayRows').innerHTML = days.map(x => `<tr>
+    <td data-l="${t('sl_day')}">${dateStr(x.d.toISOString())}</td>
+    <td class="num" data-l="${t('sl_orders_col')}">${x.orders}</td>
+    <td class="num" data-l="${t('sl_rev_col2')}">${fmt(x.rev)} ${cur()}</td>
+  </tr>`).join('');
+}
+
 /* Admin product list: one card per product, so it works on a phone. */
 function renderProducts(){
   refreshBuyers();
@@ -2796,7 +2900,7 @@ function renderProducts(){
     const stTag = Math.min(s50, s100) < 1 ? `<span class="tag-low out">${t('p_out_tag')}</span>` : low ? `<span class="tag-low">${t('p_low_tag')}</span>` : '';
     return `<article class="pcard${low ? ' is-low' : ''}">
   <div class="pcard-head">
-    <div><h3>${esc(p.ar)}</h3><p class="small">${esc(p.en)} · ${genName(p.g)} · ${famName(p.fam)}</p>${isBest(p) ? `<p class="small"><span class="tag-best">${t('p_bestTag')}</span></p>` : ''}${stTag ? `<p class="small">${stTag}</p>` : ''}</div>
+    <div><h3>${esc(p.ar)}</h3><p class="small">${t('p_code')}: <span class="num">${esc(p.id)}</span></p><p class="small">${esc(p.en)} · ${genName(p.g)} · ${famName(p.fam)}</p>${isBest(p) ? `<p class="small"><span class="tag-best">${t('p_bestTag')}</span></p>` : ''}${stTag ? `<p class="small">${stTag}</p>` : ''}</div>
     <div class="buyers"><b>${n}</b><span>${t('p_buyers')}</span></div>
   </div>
   <div class="pcard-grid">
