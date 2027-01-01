@@ -1856,7 +1856,10 @@ Object.assign(T.ar, {
   sl_orders_col:'طلبات',
   sl_none:'مفيش مبيعات لسه.',
   sl_days:'آخر ٧ أيام',
-  p_code:'الكود'
+  p_code:'الكود',
+  p_notes_ar:'الوصف بالعربي (بيظهر مع العطر)',
+  p_notes_en:'الوصف بالإنجليزي',
+  p_disc:'خصم %'
 });
 Object.assign(T.en, {
   co_note:'Your order goes straight to the shop. We call the number you wrote to confirm shipping.',
@@ -1891,7 +1894,10 @@ Object.assign(T.en, {
   sl_orders_col:'Orders',
   sl_none:'No sales yet.',
   sl_days:'Last 7 days',
-  p_code:'Code'
+  p_code:'Code',
+  p_notes_ar:'Arabic description (shown with the perfume)',
+  p_notes_en:'English description',
+  p_disc:'Discount %'
 });
 
 const L = () => T[S.lang];
@@ -2911,10 +2917,15 @@ function renderProducts(){
     <label class="field"><span>${t('p_stock50')}</span><input type="number" min="0" inputmode="numeric" data-pstock="${p.id}" data-idx="0" value="${s50}"></label>
     <label class="field"><span>${t('p_stock100')}</span><input type="number" min="0" inputmode="numeric" data-pstock="${p.id}" data-idx="1" value="${s100}"></label>
   </div>
+  <div class="pcard-grid">
+    <label class="field"><span>${t('p_notes_ar')}</span><input type="text" data-pnotes="${p.id}" data-key="ar" value="${esc(p.n[0] || '')}"></label>
+    <label class="field"><span>${t('p_notes_en')}</span><input type="text" data-pnotes="${p.id}" data-key="en" value="${esc(p.n[1] || '')}"></label>
+  </div>
   <fieldset class="offer-box">
     <legend>${t('offer')}</legend>
     <label class="tog"><input type="checkbox" data-poffer="${p.id}" ${on ? 'checked' : ''}><span>${t('offer_on')}</span></label>
     <div class="pcard-grid">
+      <label class="field"><span>${t('p_disc')}</span><input type="number" min="1" max="90" inputmode="numeric" data-pdisc="${p.id}" value="${on ? offerPct(p) : ''}" placeholder="%"></label>
       <label class="field"><span>${t('offer_after')}</span><input type="number" min="1" inputmode="numeric" data-poffer-after="${p.id}" value="${after}"></label>
       <p class="pct-out"><span>${t('offer_pct')}</span><b>${on ? offerPct(p) + '%' : '—'}</b></p>
     </div>
@@ -3269,6 +3280,29 @@ document.addEventListener('change', e => {
     } else {
       el.value = p.offer && p.offer.after ? p.offer.after : '';
       toast(t('offer_bad'));
+    }
+    return;
+  }
+  if(el.dataset && el.dataset.pnotes){
+    const p = BY[el.dataset.pnotes];
+    if(!p) return;
+    p.n[el.dataset.key === 'en' ? 1 : 0] = el.value.trim();
+    saveProducts();
+    afterProductChange(t('p_saved'));
+    return;
+  }
+  if(el.dataset && el.dataset.pdisc){
+    const p = BY[el.dataset.pdisc];
+    if(!p) return;
+    const pct = Math.round(+el.value);
+    if(pct >= 1 && pct <= 90){
+      /* A percentage is the same discount on both sizes: the database works the 100 ml price out from the 50 ml one. */
+      p.offer = { on: true, after: Math.max(1, Math.round(p.p[0] * (100 - pct) / 100)) };
+      saveProducts();
+      afterProductChange(t('p_saved'));
+    } else {
+      el.value = offerOn(p) ? offerPct(p) : '';
+      if(el.value === '') toast(t('offer_bad'));
     }
     return;
   }
