@@ -514,6 +514,37 @@ legend,.f-label{font-weight:700;font-size:.9rem;color:var(--brown-deep);padding:
 .pimg-acts{display:flex;flex-direction:column;gap:8px}
 .file-btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .bimg{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+/* Product page */
+.cname-link{color:inherit;text-decoration:none}
+.cname-link:hover{color:var(--brown)}
+.pdp{padding:26px 0 60px}
+.pdp-in{max-width:1060px}
+.crumbs{font-size:.85rem;color:var(--muted);margin-bottom:18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.crumbs a{color:inherit;text-decoration:none}
+.crumbs a:hover{color:var(--brown)}
+.crumbs b{color:var(--ink);font-weight:700}
+.pdp-grid{display:grid;grid-template-columns:1fr;gap:22px}
+@media(min-width:820px){.pdp-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:38px;align-items:start}}
+.pdp-media{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#f7efe0,#efe2cb);border:1px solid var(--line);aspect-ratio:4/5;max-height:44vh;display:flex;align-items:center;justify-content:center}
+@media(min-width:820px){.pdp-media{max-height:none}}
+.pdp-media img{width:100%;height:100%;object-fit:cover;display:block}
+.pdp-media svg{width:76%;height:auto}
+.pdp-info h1{font-size:clamp(1.6rem,5vw,2.3rem);margin:6px 0 8px}
+.pdp-notes{color:var(--muted);margin:0 0 14px}
+.pdp-price{font-size:1.35rem;font-weight:800;color:var(--brown-deep);margin:0 0 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pdp-price s{color:var(--muted);font-weight:600;font-size:.95rem}
+.pdp-price .off{display:inline-block;background:var(--gold-soft);color:var(--brown-deep);font-size:.8rem;font-weight:800;border-radius:999px;padding:2px 9px;vertical-align:middle}
+.pdp-size{display:flex;gap:10px;margin-bottom:16px}
+.pdp-buy{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.pdp-buy .btn{flex:1;min-height:48px}
+.pdp-stock{min-height:20px;color:var(--brown);font-weight:700;margin:0 0 14px}
+.pdp-acts{display:flex;gap:10px;flex-wrap:wrap}
+.pdp-acts .small-btn{text-decoration:none;display:inline-flex;align-items:center}
+body.is-pdp .hero,body.is-pdp .cats-sec,body.is-pdp .shop,body.is-pdp .banner,body.is-pdp .about,body.is-pdp .ticker,body.is-pdp .reel-sec{display:none}
+/* Bottom bar: a clear mark on the section you are in */
+.mbar a[aria-current="location"],.mbar button[aria-current="location"]{color:var(--brown)}
+.mbar a[aria-current="location"]::before,.mbar button[aria-current="location"]::before{content:"";position:absolute;top:0;inset-inline:22%;height:3px;border-radius:0 0 3px 3px;background:var(--gold)}
+.mbar.is-dark a[aria-current="location"],.mbar.is-dark button[aria-current="location"]{color:var(--gold-soft)}
 .demo-bar{background:#fbf3df;border:1px solid var(--gold);border-radius:6px;padding:12px 16px;font-size:.92rem;color:var(--brown-deep);margin-bottom:22px}
 .gate{max-width:420px;margin:30px auto;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:28px;display:grid;gap:14px}
 .gate h2{font-size:1.5rem;color:var(--brown-deep)}
@@ -772,6 +803,171 @@ html[lang="en"] .foot h3{font-family:var(--font-en);font-style:italic}
   .modal{padding:14px 10px}
   .dl{grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:6px 12px}
 }
+
+/* ===== Dark boutique theme (client reference) ===== */
+.hero-bg{background:radial-gradient(70% 80% at 50% 25%,#1c1309 0%,#0b0806 58%,#050403 100%)!important;animation:none}
+.hero-photo{opacity:.42}
+.hero-split{display:grid;grid-template-columns:1fr;gap:20px;align-items:center;text-align:center}
+@media(min-width:900px){.hero-split{grid-template-columns:1.02fr .98fr;text-align:start;gap:40px}}
+.hero-copy{position:relative;z-index:2}
+.hero-media{position:relative;display:flex;align-items:center;justify-content:center;z-index:1}
+.hero-media img,.hero-media svg{width:min(64%,270px);height:auto;filter:drop-shadow(0 34px 60px rgba(0,0,0,.65))}
+@media(min-width:900px){.hero-media img,.hero-media svg{width:min(86%,430px)}}
+.hero-media{order:-1}
+@media(min-width:900px){.hero-media{order:0}}
+.hero-title{font-size:clamp(2.1rem,5.4vw,4.4rem)}
+.hero-lead{max-width:32ch;margin-inline:auto}
+@media(min-width:900px){.hero-lead{margin-inline:0}}
+.brand img{filter:brightness(1.55) contrast(1.05)}
+.hero-cta{justify-content:center}
+@media(min-width:900px){.hero-cta{justify-content:flex-start}}
+:root{
+  --cream:#0b0907; --paper:#0f0c09; --card:#141110; --line:rgba(216,178,94,.16);
+  --ink:#f3e8d6; --muted:#a9977f; --brown:#e8c684; --brown-deep:#f7eddc;
+  --gold:#d8b25e; --gold-soft:#f2d9a2; --night:#060504;
+  --ok:#6fbf8b; --bad:#e0705e;
+  --glass:rgba(10,8,6,.78); --glass-edge:rgba(216,178,94,.22); --glass-hi:rgba(255,255,255,.05);
+  --dglass:rgba(8,6,5,.86); --dglass-edge:rgba(216,178,94,.3); --dglass-hi:rgba(216,178,94,.12);
+  --dink:#f2e6cd;
+}
+html,body{background:var(--cream);color:var(--ink)}
+.ann{background:#080706;color:var(--gold-soft);border-bottom:1px solid var(--line)}
+.hdr,.hdr.is-dark{background:rgba(9,7,6,.82);border-bottom-color:var(--line);box-shadow:none}
+.hdr.is-dark .brand{background:transparent;box-shadow:none;padding:0}
+.nav a,.hdr.is-dark .nav a{color:var(--ink)}
+.nav a[aria-current="location"],.hdr.is-dark .nav a[aria-current="location"]{color:var(--gold-soft)}
+.icon-btn,.lang{color:var(--ink);border-color:var(--glass-edge)}
+.lang{background:transparent;color:var(--gold-soft)}
+.wrap{color:inherit}
+.cats-sec,.shop,.about{background:var(--cream);color:var(--ink)}
+.cats-sec .cat,.cat{background:var(--card);border-color:var(--line);color:var(--ink)}
+.shop-head h2,.shop-head .eyebrow{color:var(--ink)}
+.filters,.filter-toggle{background:var(--card);border-color:var(--line);color:var(--ink)}
+.card{background:var(--card);border-color:var(--line);box-shadow:0 18px 40px -30px #000}
+.card .cbody{background:var(--card)}
+.cname,.cname-link{color:var(--ink)}
+.meta{color:var(--muted)}
+.price{color:var(--gold-soft)}
+.add{background:linear-gradient(180deg,var(--gold-soft),var(--gold));color:#1b1208;border:0;font-weight:800}
+.add:hover{filter:brightness(1.06)}
+.card .media{background:linear-gradient(160deg,#191412,#0f0c0a)}
+.badge.b2{background:var(--gold);color:#1b1208}
+.badge.b-new{background:rgba(216,178,94,.16);color:var(--gold-soft);border-color:var(--glass-edge)}
+.qv-pill{background:rgba(9,7,6,.72);color:var(--gold-soft);border-color:var(--glass-edge)}
+.field input,.field textarea,.field select,.pform input,.pform select,#q,#sort,#oq,#ofilter{
+  background:#0d0b09;color:var(--ink);border-color:var(--line)}
+.field input::placeholder,.field textarea::placeholder{color:#7d6e5d}
+.btn-brown{background:linear-gradient(180deg,var(--gold-soft),var(--gold));color:#1b1208;border-color:transparent}
+.btn-line{background:transparent;color:var(--gold-soft);border-color:var(--glass-edge)}
+.btn-gold{background:linear-gradient(180deg,var(--gold-soft),var(--gold));color:#1b1208;border-color:transparent;font-weight:800}
+.small-btn{background:transparent;color:var(--ink);border-color:var(--line)}
+.modal-card{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.modal-bg{background:rgba(4,3,2,.72)}
+#cart{background:var(--card);color:var(--ink);border-inline-start:1px solid var(--line)}
+.lines li,.sumline{border-color:var(--line)}
+.foot,.foot *{color:var(--ink)}
+.foot{background:#080706;border-top:1px solid var(--line)}
+.foot a{color:var(--muted)}
+.acct-menu{background:var(--card);border-color:var(--line);color:var(--ink)}
+.acct-menu button{color:var(--ink)}
+.acct-menu button:hover{background:rgba(216,178,94,.1)}
+.mbar{background:rgba(9,7,6,.9);border-top-color:var(--line);box-shadow:none}
+.mbar a,.mbar button{color:var(--muted)}
+.mbar a[aria-current="location"],.mbar button[aria-current="location"]{color:var(--gold-soft)}
+.mbar .count{background:var(--gold);color:#1b1208}
+.tabs .tab{background:transparent;color:var(--muted);border-color:var(--line)}
+.tabs .tab[aria-selected="true"]{background:var(--gold);color:#1b1208;border-color:transparent}
+.stat{background:var(--card);border-color:var(--line)}
+.tablewrap table{background:var(--card);color:var(--ink)}
+.tablewrap th{color:var(--muted);border-color:var(--line)}
+.tablewrap td{border-color:var(--line)}
+.pcard{background:var(--card);border-color:var(--line)}
+.demo-bar{background:rgba(216,178,94,.08);border-color:var(--glass-edge);color:var(--ink)}
+.gate,.pdp{background:var(--cream);color:var(--ink)}
+.pdp-media{background:linear-gradient(160deg,#191412,#0d0b09);border-color:var(--line)}
+.crumbs,.crumbs b{color:var(--muted)}
+.crumbs b{color:var(--ink)}
+.size-btn{background:transparent;color:var(--ink);border-color:var(--line)}
+.size-btn[aria-checked="true"],.size-btn.on{background:var(--gold);color:#1b1208;border-color:transparent}
+.toast{background:#0d0b09;color:var(--ink);border:1px solid var(--glass-edge)}
+/* trust row */
+.trust{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0}
+.trust-in{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:820px){.trust-in{grid-template-columns:repeat(4,1fr);gap:24px}}
+.trust-i{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.trust-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--glass-edge);background:rgba(216,178,94,.08);margin-bottom:6px}
+.trust-ico svg{width:22px;height:22px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.trust-i b{font-size:.9rem;color:var(--ink)}
+.trust-i span:last-child{font-size:.78rem;color:var(--muted)}
+/* offer band */
+.offer-band{background:radial-gradient(120% 140% at 15% 20%,#2a1a0c 0%,#0d0a08 55%,#080706 100%);border-block:1px solid var(--line);padding:clamp(26px,5vw,44px) 0}
+.offer-in{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.offer-eyebrow{color:var(--gold-soft);font-weight:800;letter-spacing:.14em;font-size:.78rem;margin:0 0 8px;text-transform:uppercase}
+.offer-txt h2{font-size:clamp(1.3rem,4.4vw,2rem);margin:0 0 8px;color:var(--ink)}
+.offer-txt p{color:var(--muted);margin:0 0 16px}
+.offer-badge{display:grid;place-items:center;width:112px;height:112px;border-radius:50%;border:1px solid var(--gold);background:radial-gradient(circle at 40% 30%,rgba(242,217,162,.22),transparent 70%);flex:none}
+.offer-badge b{font-size:1.5rem;color:var(--gold-soft);line-height:1}
+.offer-badge span{font-size:.7rem;color:var(--muted)}
+/* wishlist heart */
+.heart{position:absolute;top:10px;inset-inline-start:10px;z-index:3;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgba(9,7,6,.6);border:1px solid var(--glass-edge);cursor:pointer;transition:transform .2s var(--ease),background .2s}
+.heart svg{width:18px;height:18px;fill:none;stroke:var(--gold-soft);stroke-width:1.7}
+.heart.on{background:rgba(216,178,94,.9)}
+.heart.on svg{fill:#1b1208;stroke:#1b1208}
+.heart:hover{transform:scale(1.08)}
+
+/* Reference hero: the client's own photo, full-bleed, nothing redrawn on top of it. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hero.hero-ref{padding:0;background:#050403;overflow:hidden}
+.hero.hero-ref .reel-wrap,.hero.hero-ref .lb{display:none!important}
+.hero-ref-frame{position:relative;overflow:hidden;background:#050403;line-height:0}
+.hero-ref-img{display:block;width:100%;height:auto;transform-origin:50% 45%}
+body.ready .hero-ref-img{animation:refReveal 1.6s cubic-bezier(.2,.7,.2,1) both,refDrift 34s ease-in-out 1.8s infinite alternate}
+@keyframes refReveal{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:scale(1)}}
+@keyframes refDrift{from{transform:scale(1)}to{transform:scale(1.035)}}
+.hero.hero-ref::after{content:"";position:absolute;inset-inline:0;bottom:0;height:min(24%,170px);z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,4,3,0),rgba(5,4,3,.6) 62%,#050403)}
+@media (prefers-reduced-motion: reduce){.hero-ref-img{animation:none;opacity:1;transform:none}}
+
+/* Hero opening effects. Two variants live here; the page shows whichever HERO_FX names.
+   glow: the bottle lights up from its base and glows from within. arc: a gold arc sweeps the lower half. */
+.hero-fx{position:absolute;inset:0;z-index:2;pointer-events:none}
+.hero-fx>*{position:absolute;display:block}
+
+/* A) light from within: a warm bloom around the bottle plus a bright spot at its base */
+.hero-bloom{left:50.5%;top:50%;width:46%;height:76%;transform:translate(-50%,-50%);border-radius:50%;
+  mix-blend-mode:screen;filter:blur(7px);opacity:0;
+  background:radial-gradient(ellipse at center,rgba(255,200,120,.30) 0%,rgba(255,172,74,.15) 40%,rgba(255,160,60,0) 70%)}
+.hero-base{left:50.5%;top:72.5%;width:26%;height:13%;transform:translate(-50%,-50%);border-radius:50%;
+  mix-blend-mode:screen;filter:blur(9px);opacity:0;
+  background:radial-gradient(ellipse at center,rgba(255,222,158,.9) 0%,rgba(255,176,72,.42) 45%,rgba(255,160,60,0) 74%)}
+body.fx-glow.ready .hero-bloom{animation:bloomIn 2.1s cubic-bezier(.3,.6,.2,1) .35s forwards,bloomPulse 6.5s ease-in-out 2.7s infinite}
+body.fx-glow.ready .hero-base{animation:baseLight 1.9s cubic-bezier(.3,.6,.2,1) .3s forwards,basePulse 5.5s ease-in-out 2.4s infinite}
+@keyframes bloomIn{from{opacity:0;transform:translate(-50%,-46%) scale(.8)}to{opacity:.85;transform:translate(-50%,-50%) scale(1)}}
+@keyframes bloomPulse{0%,100%{opacity:.6}50%{opacity:.92}}
+@keyframes baseLight{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}32%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:.6;transform:translate(-50%,-50%) scale(1)}}
+@keyframes basePulse{0%,100%{opacity:.42}50%{opacity:.72}}
+
+/* B) a gold arc sweeping the lower half, open at the top */
+body:not(.fx-arc) .hero-arc{display:none}
+.hero-arc{left:50.5%;top:46.7%;width:43.3%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(9deg);overflow:visible}
+.hero-arc circle{stroke-dasharray:1329 2953}
+.hero-arc .arc-line{stroke-dashoffset:0}
+.hero-arc .arc-glow{stroke-dashoffset:0;opacity:.55;filter:blur(3.2px)}
+body.fx-arc.ready .hero-arc .arc-line{stroke-dashoffset:1329;animation:arcSweep 1.8s cubic-bezier(.45,.05,.25,1) .4s forwards}
+body.fx-arc.ready .hero-arc .arc-glow{stroke-dashoffset:1329;opacity:0;
+  animation:arcSweep 1.8s cubic-bezier(.45,.05,.25,1) .4s forwards,arcGlowIn 1.1s ease 2.2s forwards,arcPulse 6s ease-in-out 3.3s infinite}
+@keyframes arcSweep{to{stroke-dashoffset:0}}
+@keyframes arcGlowIn{to{opacity:.55}}
+@keyframes arcPulse{0%,100%{opacity:.3}50%{opacity:.66}}
+
+@media (prefers-reduced-motion: reduce){
+  body.ready .hero-ref-img{animation:none}
+  body.fx-glow.ready .hero-bloom{animation:none;opacity:.85}
+  body.fx-glow.ready .hero-base{animation:none;opacity:.6}
+  body.fx-arc.ready .hero-arc .arc-line{animation:none;stroke-dashoffset:0}
+  body.fx-arc.ready .hero-arc .arc-glow{animation:none;stroke-dashoffset:0;opacity:.55}
+}
+}
 </style>
 </head>
 <body>
@@ -809,19 +1005,24 @@ html[lang="en"] .foot h3{font-family:var(--font-en);font-style:italic}
 
 <main id="top">
 
-<section class="hero" data-tone="dark" aria-labelledby="heroTitle">
-  <div class="hero-bg" aria-hidden="true"></div>
-  <div class="hero-photo" aria-hidden="true"></div>
-  <div class="smoke" aria-hidden="true"></div>
-  <div class="beam" aria-hidden="true"></div>
-  <div class="pt-layer" id="particles" aria-hidden="true"></div>
-  <div class="wrap hero-in">
-    <p class="eyebrow" data-i18n="hero_eyebrow">مجموعة 2026</p>
-    <h1 class="hero-title" id="heroTitle" data-i18n="hero_title"></h1>
-    <p class="hero-lead" data-i18n="hero_lead"></p>
-    <div class="hero-cta">
-      <a class="btn btn-gold" href="#shop" data-i18n="hero_cta">اكتشف المجموعة</a>
-      <button class="btn btn-ghost" data-best data-i18n="hero_cta2">الأكثر مبيعًا</button>
+<section class="hero hero-ref" data-tone="dark" aria-labelledby="heroTitle">
+  <h1 class="sr-only" id="heroTitle">MASOUED PERFUME — مسعود بيرفيوم</h1>
+  <div class="hero-ref-frame">
+    <img class="hero-ref-img" src="assets/hero-bg.jpg" width="1672" height="941" fetchpriority="high" decoding="async"
+         alt="MASOUED PERFUME — زجاجة عطر ذهبية على صخرة وسط دخان ذهبي">
+    <div class="hero-fx" aria-hidden="true">
+      <span class="hero-bloom"></span>
+      <span class="hero-base"></span>
+      <svg class="hero-arc" viewBox="0 0 1000 1000" fill="none">
+        <defs>
+          <linearGradient id="heroArcGrad" x1="150" y1="860" x2="860" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#ffdf9e"/><stop offset=".45" stop-color="#e0a94e"/>
+            <stop offset="1" stop-color="#b9762a"/>
+          </linearGradient>
+        </defs>
+        <circle class="arc-glow" cx="500" cy="500" r="470" stroke="url(#heroArcGrad)" stroke-width="9" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+        <circle class="arc-line" cx="500" cy="500" r="470" stroke="url(#heroArcGrad)" stroke-width="2.6" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+      </svg>
     </div>
   </div>
   <div class="reel-wrap" aria-hidden="true">
@@ -829,10 +1030,18 @@ html[lang="en"] .foot h3{font-family:var(--font-en);font-style:italic}
   </div>
   <span class="lb lb-t" aria-hidden="true"></span>
   <span class="lb lb-b" aria-hidden="true"></span>
-  <div class="grain" aria-hidden="true"></div>
 </section>
 
 <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+
+<section class="trust" aria-label="لماذا مسعود بيرفيوم">
+  <div class="wrap trust-in">
+    <div class="trust-i"><span class="trust-ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b data-i18n="tr_1">جودة مضمونة 100%</b><span data-i18n="tr_1s">خامات أصلية ومختارة</span></div>
+    <div class="trust-i"><span class="trust-ico"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 109 9"/><path d="M12 7v5l3 2"/></svg></span><b data-i18n="tr_2">دعم فني مميز 24/7</b><span data-i18n="tr_2s">بنجاوبك في أي وقت</span></div>
+    <div class="trust-i"><span class="trust-ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M2.5 10h19"/></svg></span><b data-i18n="tr_3">دفع آمن ومتعدد</b><span data-i18n="tr_3s">كاش عند الاستلام</span></div>
+    <div class="trust-i"><span class="trust-ico"><svg viewBox="0 0 24 24"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7z"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17.5" cy="17.5" r="1.6"/></svg></span><b data-i18n="tr_4">شحن لكل مصر</b><span data-i18n="tr_4s">توصيل سريع لباب البيت</span></div>
+  </div>
+</section>
 
 <section class="cats-sec" aria-labelledby="catTitle">
   <div class="wrap">
@@ -886,6 +1095,18 @@ html[lang="en"] .foot h3{font-family:var(--font-en);font-style:italic}
         <span class="cat-rule" aria-hidden="true"></span>
       </button>
     </div>
+  </div>
+</section>
+
+<section class="offer-band" data-tone="dark" aria-label="عروض">
+  <div class="wrap offer-in">
+    <div class="offer-txt">
+      <p class="offer-eyebrow" data-i18n="of_eyebrow">لفترة محدودة</p>
+      <h2 data-i18n="of_title">خصومات حصرية على مجموعة مختارة</h2>
+      <p data-i18n="of_sub">أقوى العطور بأسعار أقل — لحد ما الكمية تخلص.</p>
+      <a class="btn btn-gold" href="#shop" data-offers-go data-i18n="of_cta">تسوق العروض</a>
+    </div>
+    <div class="offer-badge"><b id="offMax">-14%</b><span data-i18n="of_upto">لحد</span></div>
   </div>
 </section>
 
@@ -991,6 +1212,37 @@ html[lang="en"] .foot h3{font-family:var(--font-en);font-style:italic}
 </section>
 
 </main>
+
+<section class="pdp" id="pdp" hidden aria-labelledby="pdpName">
+  <div class="wrap pdp-in">
+    <nav class="crumbs" aria-label="breadcrumb">
+      <a href="#top" data-i18n="nav_home">الرئيسية</a> <span>/</span> <a href="#shop" data-i18n="nav_shop">المتجر</a> <span>/</span> <b id="pdpCrumb"></b>
+    </nav>
+    <div class="pdp-grid">
+      <div class="pdp-media" id="pdpMedia"></div>
+      <div class="pdp-info">
+        <p class="meta" id="pdpMeta"></p>
+        <h1 id="pdpName"></h1>
+        <p class="pdp-notes" id="pdpNotes"></p>
+        <p class="pdp-price" id="pdpPrice"></p>
+        <div class="pdp-size" id="pdpSizes" role="radiogroup" aria-label="الحجم"></div>
+        <div class="pdp-buy">
+          <div class="qty" role="group" aria-label="الكمية">
+            <button type="button" data-pdpq="-1" aria-label="−">−</button>
+            <span id="pdpQty">1</span>
+            <button type="button" data-pdpq="1" aria-label="+">+</button>
+          </div>
+          <button class="btn btn-brown" id="pdpAdd" data-i18n="add">أضف للسلة</button>
+        </div>
+        <p class="pdp-stock" id="pdpStock" role="status"></p>
+        <div class="pdp-acts">
+          <button class="small-btn" id="pdpShare" data-i18n="pdp_share">انسخ لينك العطر</button>
+          <a class="small-btn" href="#shop" data-i18n="pdp_back">رجوع للمتجر</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <footer class="foot" id="contact" data-tone="dark">
   <div class="wrap">
@@ -1553,6 +1805,10 @@ let OWNER_WHATSAPP = '';
 let FREE_SHIP_AMT = FREE_SHIP;
 const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* Which opening the hero plays: 'glow' lights the bottle from its base, 'arc' sweeps a gold arc under it. */
+const HERO_FX = 'glow';
+document.body.classList.add('fx-' + HERO_FX);
+
 /* Storage: the browser's localStorage when it is allowed, otherwise memory for this visit only. */
 const mem = {};
 const store = {
@@ -1867,6 +2123,20 @@ Object.assign(T.ar, {
   sl_none:'مفيش مبيعات لسه.',
   sl_days:'آخر ٧ أيام',
   p_code:'الكود',
+  pdp_share:'انسخ لينك العطر',
+  pdp_back:'رجوع للمتجر',
+  pdp_copied:'اللينك اتنسخ',
+  pdp_copy_fail:'اللينك:',
+  pdp_missing:'العطر ده مش موجود',
+  low_stock:'فاضل {x} بس',
+  meta_title:'Masoud Perfume | مسعود بيرفيوم',
+  tr_1:'جودة مضمونة 100%', tr_1s:'خامات أصلية ومختارة',
+  tr_2:'دعم فني مميز 24/7', tr_2s:'بنجاوبك في أي وقت',
+  tr_3:'دفع آمن ومتعدد', tr_3s:'كاش عند الاستلام',
+  tr_4:'شحن لكل مصر', tr_4s:'توصيل سريع لباب البيت',
+  of_eyebrow:'لفترة محدودة', of_title:'خصومات حصرية على مجموعة مختارة',
+  of_sub:'أقوى العطور بأسعار أقل — لحد ما الكمية تخلص.', of_cta:'تسوق العروض', of_upto:'لحد',
+  wish:'أضف للمفضلة', wish_added:'اتضاف للمفضلة', wish_removed:'اتشال من المفضلة',
   p_notes_ar:'الوصف بالعربي (بيظهر مع العطر)',
   p_notes_en:'الوصف بالإنجليزي',
   p_disc:'خصم %',
@@ -1913,6 +2183,20 @@ Object.assign(T.en, {
   sl_none:'No sales yet.',
   sl_days:'Last 7 days',
   p_code:'Code',
+  pdp_share:'Copy the perfume link',
+  pdp_back:'Back to the shop',
+  pdp_copied:'Link copied',
+  pdp_copy_fail:'The link is:',
+  pdp_missing:'That perfume is not here',
+  low_stock:'Only {x} left',
+  meta_title:'Masoud Perfume',
+  tr_1:'100% quality', tr_1s:'Selected, original materials',
+  tr_2:'24/7 support', tr_2s:'We answer any time',
+  tr_3:'Safe payment', tr_3s:'Cash on delivery',
+  tr_4:'Delivery across Egypt', tr_4s:'Fast to your door',
+  of_eyebrow:'Limited time', of_title:'Exclusive discounts on a selected set',
+  of_sub:'The strongest perfumes for less — while stock lasts.', of_cta:'Shop the offers', of_upto:'up to',
+  wish:'Add to wishlist', wish_added:'Added to your wishlist', wish_removed:'Removed from your wishlist',
   p_notes_ar:'Arabic description (shown with the perfume)',
   p_notes_en:'English description',
   p_disc:'Discount %',
@@ -1990,6 +2274,17 @@ function cardSize(p){
   if(availFor(p, 100) > 0) return 100;
   return null;
 }
+/* The wishlist is kept on this device: it is a shopping aid, not an account feature. */
+function wishList(){ const w = readJSON('mp_wish', []); return Array.isArray(w) ? w : []; }
+function wishHas(id){ return wishList().indexOf(id) >= 0; }
+function wishToggle(id){
+  const w = wishList(), i = w.indexOf(id);
+  if(i < 0) w.push(id); else w.splice(i, 1);
+  writeJSON('mp_wish', w);
+  render();
+  toast(i < 0 ? t('wish_added') : t('wish_removed'));
+}
+
 function card(p, i){
   const off = offerOn(p);
   const was = off ? `<s>${fmt(p.p[0])}</s> ` : '';
@@ -2003,10 +2298,11 @@ function card(p, i){
     ${off ? `<span class="badge b2">${t('sale')} -${offerPct(p)}%</span>` : ''}
     <span class="bwrap">${p.photo ? `<img class="bimg" src="${esc(p.photo)}" alt="${esc(nm(p))}" loading="lazy" decoding="async">` : bottle(p)}</span>
     <span class="qv-pill">${t('quick')}</span>
+    <span class="heart${wishHas(p.id) ? ' on' : ''}" role="button" tabindex="0" data-wish="${p.id}" aria-label="${t('wish')}" aria-pressed="${wishHas(p.id) ? 'true' : 'false'}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.3A4.2 4.2 0 0112 7a4.2 4.2 0 017 3.7C19 15.6 12 20 12 20z"/></svg></span>
   </button>
   <div class="cbody">
     <p class="meta">${genName(p.g)} · ${famName(p.fam)}</p>
-    <h3 class="cname">${esc(nm(p))}</h3>
+    <h3 class="cname"><a href="#p/${encodeURIComponent(p.id)}" class="cname-link">${esc(nm(p))}</a></h3>
     ${hintHTML(hint)}
     <div class="cfoot">
       <p class="price"><small>${t('from')}</small> ${was}${fmt(priceOf(p, 50))} <small>${cur()}</small></p>
@@ -3093,15 +3389,24 @@ function route(){
   const hash = window.location.hash;
   const isAdmin = hash === '#admin';
   const wasAdmin = document.body.classList.contains('is-admin');
+  const pdpId = hash.indexOf('#p/') === 0 ? decodeURIComponent(hash.slice(3)) : '';
   $('#site').hidden = isAdmin;
   $('#admin').hidden = !isAdmin;
   document.body.classList.toggle('is-admin', isAdmin);
+  document.body.classList.toggle('is-pdp', !!pdpId);
+  $('#pdp').hidden = !pdpId;
   closeAll();
   if(isAdmin){
     renderAdmin();
     window.scrollTo({top:0, behavior:'auto'});
     return;
   }
+  if(pdpId){
+    renderPDP(pdpId);
+    window.scrollTo({top:0, behavior:'auto'});
+    return;
+  }
+  document.title = T[S.lang].meta_title || document.title;
   /* A section link (#contact, #shop...) scrolls once to that section and is not reset to the top */
   const id = hash.slice(1);
   const target = id && id !== 'top' ? document.getElementById(id) : null;
@@ -3131,8 +3436,60 @@ function renderCustomers(){
 function accOf(o){ return o.uid ? ACCOUNTS.find(a => a.id === o.uid) || null : null; }
 
 /* Language */
+/* A page of its own for each perfume, so a link to one bottle can be sent to a customer.
+   The address is the perfume id: #p/oud-noir */
+const PDP = { id: null, size: 50, qty: 1 };
+function pdpUrl(id){ return location.origin + location.pathname + '#p/' + encodeURIComponent(id); }
+function renderPDP(id){
+  const p = BY[id];
+  const box = $('#pdp');
+  if(!p){ $('#pdpName').textContent = t('pdp_missing'); $('#pdpMedia').innerHTML = ''; $('#pdpCrumb').textContent = ''; return; }
+  PDP.id = id;
+  if(stockOf(p, PDP.size) < 1){ PDP.size = stockOf(p, 50) > 0 ? 50 : 100; }
+  const on = offerOn(p), have = availFor(p, PDP.size);
+  if(PDP.qty > Math.max(1, have)) PDP.qty = Math.max(1, have);
+  $('#pdpMedia').innerHTML = p.photo ? `<img src="${esc(p.photo)}" alt="${esc(nm(p))}">` : bottle(p);
+  $('#pdpCrumb').textContent = nm(p);
+  $('#pdpMeta').textContent = `${genName(p.g)} · ${famName(p.fam)}`;
+  $('#pdpName').textContent = nm(p);
+  $('#pdpNotes').textContent = notes(p);
+  const was = on ? `<s>${fmt(regPrice(p, PDP.size))}</s>` : '';
+  $('#pdpPrice').innerHTML = was + fmt(priceOf(p, PDP.size)) + ' <small>' + cur() + '</small>' + (on ? `<span class="off">-${offerPct(p)}%</span>` : '');
+  $('#pdpSizes').innerHTML = [50,100].map(sz => `<button class="size-btn" role="radio" aria-checked="${sz===PDP.size}" data-pdpsize="${sz}" ${stockOf(p, sz) < 1 ? 'disabled' : ''}>${sz} ${t('ml')}</button>`).join('');
+  $('#pdpQty').textContent = PDP.qty;
+  $('#pdpAdd').disabled = have < 1;
+  $('#pdpAdd').textContent = have < 1 ? t('sold_out') : t('add');
+  $('#pdpStock').textContent = have < 1 ? t('sold_out') : (have <= LOW_STOCK ? t('low_stock').replace('{x}', have) : '');
+  document.title = nm(p) + ' · Masoud Perfume';
+  const setMeta = (sel, val, attr) => { const el = document.querySelector(sel); if(el) el.setAttribute(attr || 'content', val); };
+  setMeta('meta[property="og:title"]', nm(p) + ' · Masoud Perfume');
+  setMeta('meta[property="og:description"]', notes(p) + ' — ' + fmt(priceOf(p, 50)) + ' ' + cur());
+  setMeta('meta[name="description"]', notes(p) + ' — ' + fmt(priceOf(p, 50)) + ' ' + cur());
+  if(p.photo) setMeta('meta[property="og:image"]', p.photo);
+  setMeta('link[rel="canonical"]', pdpUrl(id), 'href');
+}
+async function sharePDP(){
+  const url = pdpUrl(PDP.id);
+  try {
+    if(navigator.share){ await navigator.share({ title: nm(BY[PDP.id]), url }); return; }
+    await navigator.clipboard.writeText(url);
+    toast(t('pdp_copied'));
+  } catch(e){ toast(t('pdp_copy_fail') + ' ' + url); }
+}
+
 /* Structured data: one Product per perfume, so a search result can show the name, the price and the stock.
    It is written from the same catalogue the page shows, so it cannot drift from the shop. */
+/* Hero: the bottle of the day, drawn in front of the headline. */
+function heroMediaInit(){
+  const box = document.getElementById('heroMedia');
+  if(!box) return;
+  const pick = BY['golden-oud'] || PRODUCTS[0];
+  if(!pick) return;
+  box.innerHTML = pick.photo
+    ? `<img src="${esc(pick.photo)}" alt="${esc(nm(pick))}">`
+    : bottle(pick);
+}
+
 function renderStructuredData(){
   const base = 'https://moaz221.github.io/masoued-perfume/';
   const data = {
@@ -3215,6 +3572,19 @@ document.addEventListener('click', e => {
   if(el.dataset.authOpen){ openAuth(el.dataset.authOpen); return; }
   if(el.dataset.shopGo !== undefined){ closeAll(); setTimeout(() => $('#shop').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}), 60); return; }
   if(el.hasAttribute('data-sound')){ toggleSound(); return; }
+  if(el.dataset.pdpsize){ PDP.size = +el.dataset.pdpsize; renderPDP(PDP.id); return; }
+  if(el.dataset.pdpq){
+    const p = BY[PDP.id]; const have = p ? availFor(p, PDP.size) : 1;
+    PDP.qty = Math.max(1, Math.min(Math.max(1, have), PDP.qty + (+el.dataset.pdpq)));
+    renderPDP(PDP.id); return;
+  }
+  if(el.id === 'pdpAdd'){
+    const p = BY[PDP.id];
+    if(p && addCart(p.id, PDP.size, PDP.qty)){ PDP.qty = 1; renderPDP(PDP.id); }
+    return;
+  }
+  if(el.id === 'pdpShare'){ sharePDP(); return; }
+  if(el.dataset.wish){ wishToggle(el.dataset.wish); return; }
   if(el.dataset.qv){ openQV(el.dataset.qv); return; }
   if(el.dataset.add){ addCart(el.dataset.add, +(el.dataset.size || 50), 1); return; }
   if(el.hasAttribute('data-cart')){ openCart(); return; }
@@ -3455,7 +3825,7 @@ function heroFx(){
   const hero = document.querySelector('.hero');
   if(!reduce){
     const pc = $('#particles');
-    for(let i = 0; i < 18; i++){
+    if(pc) for(let i = 0; i < 18; i++){
       const s = document.createElement('span');
       s.className = 'pt';
       const size = 2 + Math.random() * 3;
@@ -3588,6 +3958,7 @@ function init(){
   setLang('ar');
   try{ if(window.speechSynthesis) window.speechSynthesis.getVoices(); }catch(e){}
   bindBottles();
+  heroMediaInit();
   photosInit();
   heroFx();
   bannerFx();
@@ -3595,7 +3966,10 @@ function init(){
   toneInit();
   navSpyInit();
   pauseOffscreenInit();
-  setTimeout(() => $('#intro').classList.add('gone'), reduce ? 0 : 1300);
+  setTimeout(() => {
+    $('#intro').classList.add('gone');
+    document.body.classList.add('ready'); /* starts the hero reveal and the gold ring sweep */
+  }, reduce ? 0 : 1300);
   route();
   window.addEventListener('hashchange', route);
   /* Then the database: refresh the session, read the shop settings, the catalogue and this account's orders. */
